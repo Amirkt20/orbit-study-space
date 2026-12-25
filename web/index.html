@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151537">
+<meta name="description" content="Make a little time to focus. Plan a course, study in a living landscape and follow your progress with Orbit.">
+<title>Orbit · Study space</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' fill='%231a163a' rx='11'/%3E%3Ccircle cx='21' cy='21' r='11' fill='%23c8b7ff'/%3E%3Cellipse cx='21' cy='21' rx='19' ry='6' fill='none' stroke='%23f5eefe' stroke-width='2' transform='rotate(-30 21 21)'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+  <div id="landscape" aria-hidden="true"><div id="photo"></div><canvas id="sky"></canvas><div class="veil"></div></div>
+  <div id="stage">
+    <header id="top">
+      <button class="brand" data-do="home" aria-label="Orbit home">
+        <svg viewBox="0 0 50 46" width="49" height="46" fill="none" aria-hidden="true">
+          <defs><linearGradient id="lilac" x1="13" y1="8" x2="35" y2="39" gradientUnits="userSpaceOnUse"><stop stop-color="#f6efff"/><stop offset="1" stop-color="#b99bff"/></linearGradient></defs>
+          <g transform="rotate(-30 24 24)"><path d="M9 24a15 15 0 0 1 30 0c-6 2.7-24 2.7-30 0ZM10 29q14 3.6 28 0a15 15 0 0 1-28 0Z" fill="url(#lilac)"/>
+          <path d="M11 18.5C-3 20.8-4 28 24 28s27-7.5 13-9.5" stroke="#e1d3ff" stroke-width="2.25" stroke-linecap="round"/></g>
+          <path d="M38 1q.7 5.2 5.5 5.6Q39 7.3 38 12q-1-4.8-5.3-5.4Q37 6 38 1Z" fill="#ede5ff"/>
+        </svg><span>Orbit</span>
+      </button>
+      <nav class="glass" aria-label="Study tools">
+        <button data-do="home" class="selected"><i data-i="Timer"></i>Focus</button>
+        <button data-do="courses"><i data-i="BookOpen"></i>Courses</button>
+        <button data-do="planner"><i data-i="CalendarDays"></i>Planner</button>
+        <button data-do="insights"><i data-i="ChartNoAxesColumn"></i>Insights</button>
+        <button data-do="ranks"><i data-i="Trophy"></i>Leaderboard</button>
+      </nav>
+      <div id="profile">
+        <button id="streak" data-do="insights" title="Study streak" aria-label="Study streak"><i data-i="Flame"></i><b>0</b></button>
+        <span class="vline"></span>
+        <button class="bare" data-do="settings" title="Settings" aria-label="Settings"><i data-i="Settings"></i></button>
+        <button id="account" class="glass" data-do="account"><i data-i="UserRound"></i>Sign in</button>
+      </div>
+    </header>
+    <main id="clock">
+      <div class="modes glass" role="group" aria-label="Timer mode">
+        <button data-do="mode" data-val="0" aria-pressed="true">Focus</button>
+        <button data-do="mode" data-val="1">Short break</button>
+        <button data-do="mode" data-val="2">Long break</button>
+      </div>
+      <div id="digits" role="timer" aria-label="25 minutes"><span id="mm">25</span><span class="colon" aria-hidden="true"><u></u><u></u></span><span id="ss">00</span></div>
+      <div id="controls">
+        <button class="glass round" data-do="reset" title="Reset timer" aria-label="Reset timer"><i data-i="RotateCcw"></i></button>
+        <button id="start" data-do="toggle"><i data-i="Play"></i>Start focus</button>
+        <button id="more" class="glass round" data-do="settings" title="Timer settings" aria-label="Timer settings"><i data-i="SlidersHorizontal"></i></button>
+      </div>
+      <button id="courseChoice" data-do="selectCourse"><i data-i="BookOpen"></i><span>Select course</span><i data-i="ChevronDown"></i></button>
+    </main>
+    <div id="quote">
+      <div class="ornament">
+        <svg width="35" height="24" viewBox="0 0 35 24" fill="currentColor"><path d="M17 1Q18 11 26 12Q18 13 17 23Q16 13 8 12Q16 11 17 1"/><path d="M29 0Q29 5 34 5Q29 5.5 29 11Q28 5.5 24 5Q28 5 29 0M5 12Q5 16 9 16.5Q5 17 5 21Q4.5 17 1 16.5Q4.5 16 5 12"/></svg>
+      </div>
+      <p>Every minute you show up for yourself counts.</p>
+    </div>
+    <footer>
+      <div class="tools">
+        <button class="glass tool" data-do="scenes" id="scenes"><span class="thumb"></span><span>Scenes</span></button>
+        <button class="glass tool" data-do="sounds" id="sounds"><i data-i="Headphones"></i><span>Sounds</span></button>
+      </div>
+      <div class="tools">
+        <button class="glass tool" data-do="tasks" id="tasks"><i data-i="ListChecks"></i><span>Tasks</span><b>0</b></button>
+        <button class="glass round" id="expand" data-do="expand" aria-label="Enter focus view" title="Enter focus view (F)"><i data-i="Maximize"></i></button>
+      </div>
+    </footer>
+  </div>
+  <div id="notifications" role="status" aria-live="polite"></div>
+  <dialog id="panel" aria-labelledby="heading"><div id="inside"></div></dialog>
+  <noscript>Turn on JavaScript to use Orbit.</noscript>
+  <!--LICENSE-->
+  <script>/*SCRIPT*/</script>
+</body></html>
