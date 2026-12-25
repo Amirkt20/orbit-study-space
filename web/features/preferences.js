@@ -1,0 +1,244 @@
+function openSettings() {
+  const cfg = plan().settings,
+    t = clock();
+  const number = (name, value, cap, locked = false) =>
+    '<input type="number" step="1" min="1" max="' +
+    cap +
+    '" name="' +
+    name +
+    '" value="' +
+    value +
+    '" ' +
+    (locked ? 'readonly title="Finish the current session to edit"' : '') +
+    ' required>';
+  modal(
+    'settings',
+    'Focus settings',
+    '<form class="stack" id="settingsForm"><div class="row between"><h3>' +
+      icon('Timer') +
+      'Timer lengths</h3><span class="caption">Minutes</span></div>' +
+      '<div class="grid trio">' +
+      MODES.map((m, i) =>
+        field(m, number('m' + i, cfg.mins[i], i ? 120 : 240, started(t) && t.mode === i))
+      ).join('') +
+      '</div>' +
+      (started(t) ? '<p class="foot">Finish or reset this timer to edit its duration.</p>' : '') +
+      '<div class="grid">' +
+      field('Long break after', number('after', cfg.after, 12)) +
+      field('Daily goal in minutes', number('goal', cfg.goal, 1440)) +
+      '</div>' +
+      '<p class="caption">Set how many full focus sessions to complete before a long break. Short breaks come between them.</p><div class="sep"></div>' +
+      sw('Start breaks automatically', 'auto', cfg.auto) +
+      sw('Chime when a timer ends', 'chime', cfg.chime) +
+      sw('New quote every 15 minutes', 'quotes', cfg.quotes) +
+      '<div class="sep"></div><div class="row between">' +
+      btn('defaults', 'Restore defaults', '', 'link') +
+      '<button class="primary">Save changes</button></div>' +
+      '<p class="foot"><kbd>Space</kbd> Start or pause &nbsp; <kbd>F</kbd> Focus view &nbsp; <kbd>Esc</kbd> Close</p></form>'
+  );
+}
+actions.settings = openSettings;
+actions.defaults = () => {
+  const f = $('#settingsForm');
+  defaults.mins.forEach((v, i) => {
+    if (!f.elements['m' + i].readOnly) f.elements['m' + i].value = v;
+  });
+  for (const key of ['goal', 'after']) f.elements[key].value = defaults[key];
+  for (const key of ['auto', 'chime', 'quotes']) f.elements[key].checked = defaults[key];
+};
+forms.settingsForm = async (data) => {
+  const settings = {
+    mins: [+data.m0, +data.m1, +data.m2],
+    goal: +data.goal,
+    after: +data.after,
+    auto: !!data.auto,
+    chime: !!data.chime,
+    quotes: !!data.quotes,
+  };
+  await change((p) => {
+    p.settings = settings;
+  });
+  dismiss();
+  toast('Focus settings saved.');
+};
+function openScenes() {
+  solarThumb();
+  modal(
+    'scenes',
+    'Live scenes',
+    '<div class="stack">' +
+      '<div class="row between wrap">' +
+      sw('Motion', 'motion', scene.motion) +
+      '<label class="row">Dim <input type="range" min="0" max="60" value="' +
+      scene.dim +
+      '" name="dim" aria-label="Dim background"></label></div>' +
+      '<div class="grid sceneGrid">' +
+      Object.entries(SCENES)
+        .map(
+          ([id, s]) =>
+            '<button class="scene" data-do="scene" data-val="' +
+            id +
+            '" aria-pressed="' +
+            (scene.current === id) +
+            '">' +
+            (scene.current === id ? '<span class="checked">' + icon('Check') + '</span>' : '') +
+            esc(s.title) +
+            '</button>'
+        )
+        .join('') +
+      '</div></div>',
+    { style: 'wide' }
+  );
+  for (const b of document.querySelectorAll('.scene'))
+    b.style.backgroundImage = 'url("' + IMAGES[b.dataset.val] + '")';
+}
+actions.scenes = openScenes;
+actions.scene = (id) => {
+  scene.choose(id);
+  dismiss();
+};
+function openSounds() {
+  const row = ([id, track]) =>
+    '<button type="button" class="listrow" data-do="playTrack" data-val="' +
+    id +
+    '">' +
+    icon(track.icon || 'Music2') +
+    '<span class="flex truncate">' +
+    esc(track.title) +
+    '<small class="truncate">' +
+    esc(track.by) +
+    '</small></span><span class="trackControl"></span></button>';
+  const items = Object.entries(tracks);
+  modal(
+    'sounds',
+    'Sounds',
+    '<div class="stack">' +
+      '<label class="row between">' +
+      icon('Volume2') +
+      '<span class="flex">Volume</span><input type="range" name="volume" min="0" max="100" value="' +
+      Math.round(player.volume * 100) +
+      '"><span id="percent">' +
+      Math.round(player.volume * 100) +
+      '%</span></label>' +
+      '<div class="sep"></div><h3>Quiet piano <span class="badge">Online</span></h3><div>' +
+      items
+        .filter(([, v]) => v.file)
+        .map(row)
+        .join('') +
+      '</div>' +
+      sw('Play piano on solar focus sessions', 'solarMusic', ls.get('solarMusic', true)) +
+      '<div class="sep"></div><h3>Ambience</h3><div>' +
+      items
+        .filter(([, v]) => v.icon)
+        .map(row)
+        .join('') +
+      '</div>' +
+      '<input type="file" id="soundFile" accept="audio/*" hidden>' +
+      btn('pickAudio', 'Choose your own audio', 'FileAudio') +
+      '<p class="foot">Music streams from Wikimedia Commons. Your own audio stays on this device. Choose a playing track again to stop it.</p></div>'
+  );
+  player.sync();
+}
+actions.sounds = openSounds;
+actions.playTrack = (id) => player.play(id);
+actions.pickAudio = () => $('#soundFile').click();
+function loginPanel(register) {
+  if (doc.name) return openAccount();
+  modal(
+    'account',
+    register ? 'Create account' : 'Welcome back',
+    '<form id="authForm" class="stack">' +
+      tabs('authMode', ['Sign in', 'Create account'], Number(register)) +
+      '<input name="operation" type="hidden" value="' +
+      (register ? 'register' : 'login') +
+      '">' +
+      field(
+        'Username',
+        '<input name="username" autocomplete="username" placeholder="Your username" autocapitalize="off" minlength="3" maxlength="24" required>'
+      ) +
+      field(
+        'Password',
+        '<span class="iconfield"><input name="password" type="password" autocomplete="' +
+          (register ? 'new' : 'current') +
+          '-password" placeholder="At least 8 characters" minlength="8" maxlength="128" required>' +
+          bare('reveal', 'Eye', 'Show password') +
+          '</span>'
+      ) +
+      '<button class="primary">' +
+      (register ? 'Create account' : 'Sign in') +
+      '</button>' +
+      '<p class="caption">' +
+      (localFile
+        ? 'Offline edition. Accounts and rankings stay in this browser on this device.'
+        : 'Accounts sync on this server. Your username and recorded focus time appear on the leaderboard.') +
+      '</p>' +
+      (register
+        ? '<p class="caption">' +
+          (localFile
+            ? 'This guest plan and study history will move to your profile. Your username and study totals appear in local rankings.'
+            : 'Your guest courses and tasks will move to your profile. Guest sessions stay on this device and do not count for rankings.') +
+          '</p>'
+        : '') +
+      btn('dismiss', 'Continue as guest', '', 'link') +
+      '</form>',
+    { focus: '[name="username"]' }
+  );
+}
+function openAccount() {
+  if (!doc.name) return loginPanel(false);
+  modal(
+    'account',
+    'My account',
+    '<div class="stack"><div class="card row"><span class="ava">' +
+      esc(Array.from(doc.name).slice(0, 2).join('')) +
+      '</span><div class="flex"><h3 class="breakword">' +
+      esc(doc.name) +
+      '</h3><p class="caption">' +
+      (localFile ? 'On this device' : 'Synced account') +
+      '</p></div></div>' +
+      '<div class="row between"><span>Study streak</span><span class="light">' +
+      plural(streak(), 'day') +
+      '</span></div>' +
+      '<div class="row between"><span>Total focus</span><span class="light">' +
+      duration(total(0, Date.now() + 86400000), true) +
+      '</span></div>' +
+      btn('insights', 'Study insights', 'ChartColumn') +
+      btn('export', 'Export study history', 'Download') +
+      btn('logout', 'Sign out', 'LogOut', 'link') +
+      '</div>'
+  );
+}
+actions.account = openAccount;
+actions.register = () => loginPanel(true);
+actions.authMode = (value) => loginPanel(value === '1');
+actions.reveal = () => {
+  const p = $('[name=password]'),
+    b = $('[data-do=reveal]');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  b.innerHTML = icon(p.type === 'password' ? 'Eye' : 'EyeOff');
+  b.title = p.type === 'password' ? 'Show password' : 'Hide password';
+  b.setAttribute('aria-label', b.title);
+};
+forms.authForm = async (data) => {
+  need(!started(clock()), 'Finish or reset the guest timer before switching accounts.');
+  const register = data.operation === 'register';
+  const user = await enter(
+    register,
+    data.username.trim(),
+    data.password,
+    register ? plan() : undefined
+  );
+  clearUndo();
+  dismiss();
+  setDoc(user);
+  toast('Welcome' + (register ? ' ' : ' back, ') + user.name + '!');
+};
+actions.logout = async () => {
+  need(!started(clock()), 'Finish or reset the timer before signing out.');
+  const next = await leave();
+  clearUndo();
+  player.stop();
+  dismiss();
+  setDoc(next);
+  toast('Signed out.');
+};
