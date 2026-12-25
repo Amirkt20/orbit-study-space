@@ -1,0 +1,534 @@
+@media (max-width: 1160px) {
+  :root {
+    --edge: 24px;
+  }
+  nav button {
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 0.885rem;
+  }
+  #profile {
+    gap: 7px;
+  }
+  #account {
+    padding: 0 12px;
+  }
+  .vline {
+    display: none;
+  }
+  .brand {
+    font-size: 1.55rem;
+  }
+  .brand svg {
+    width: 41px;
+  }
+}
+@media (min-width: 861px) and (max-width: 1020px) {
+  nav button {
+    padding: 0 10px;
+  }
+  #profile #streak {
+    display: none;
+  }
+  #account:not(.logged) {
+    font-size: 0;
+    gap: 0;
+    min-width: 42px;
+  }
+  #account .ico {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 860px) {
+  :root {
+    --edge: 22px;
+    --bottom: 23px;
+  }
+  #top {
+    top: calc(16px + env(safe-area-inset-top));
+  }
+  nav.glass {
+    top: 62px;
+    padding: 4px;
+    max-width: 96vw;
+  }
+  nav button {
+    min-height: 37px;
+  }
+  #clock {
+    top: 49%;
+  }
+  #profile {
+    gap: 10px;
+  }
+  #quote {
+    bottom: calc(13.5% + env(safe-area-inset-bottom));
+    width: min(580px, 83vw);
+  }
+  .sceneGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #digits {
+    font-size: clamp(7rem, min(20vw, 19vh), 10rem);
+  }
+  #digits.big {
+    font-size: clamp(5rem, min(17vw, 17vh), 9rem);
+  }
+  #panel.wide #inside {
+    --pad: 21px;
+  }
+}
+@media (max-width: 660px) {
+  :root {
+    --edge: 16px;
+    --bottom: 19px;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 1.48rem;
+  }
+  .brand svg {
+    width: 38px;
+    height: 38px;
+  }
+  #top {
+    top: calc(11px + env(safe-area-inset-top));
+  }
+  #profile {
+    gap: 6px;
+  }
+  #profile #account {
+    height: 39px;
+    font-size: 0.88rem;
+  }
+  #profile .logged {
+    width: 39px;
+  }
+  #profile #streak {
+    font-size: 0.91rem;
+    gap: 4px;
+  }
+  #profile .ico {
+    width: 18px;
+    height: 18px;
+  }
+  #clock {
+    top: 48.2%;
+  }
+  nav.glass {
+    top: 60px;
+    width: min(460px, calc(100vw - 24px));
+    border-radius: 22px;
+    justify-content: space-between;
+    padding: 4px 5px;
+  }
+  nav button {
+    padding: 6px 5px;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-height: 51px;
+    font-size: 0.75rem;
+    letter-spacing: -0.3px;
+    border-radius: 17px;
+  }
+  nav button:last-child {
+    flex-grow: 1.34;
+  }
+  nav .ico {
+    width: 18px;
+    height: 18px;
+  }
+  #digits {
+    font-size: min(28vw, 17.4dvh);
+    margin: 3.3vh 0 3.8vh;
+  }
+  #digits.big {
+    font-size: min(23.1vw, 15vh);
+  }
+  .modes {
+    padding: 4px;
+    max-width: 95vw;
+  }
+  .modes button {
+    min-height: 36px;
+    font-size: 0.89rem;
+    min-width: 0;
+    padding: 0 15px;
+  }
+  .modes button:first-child {
+    padding: 0 21px;
+  }
+  #start {
+    font-size: 1.05rem;
+    min-width: 166px;
+    height: 54px;
+    padding: 0 23px;
+  }
+  #controls {
+    gap: 13px;
+  }
+  .round {
+    width: 47px;
+    height: 47px;
+  }
+  #courseChoice {
+    font-size: 0.95rem;
+    margin-top: 18px;
+  }
+  #quote {
+    bottom: calc(14.5% + env(safe-area-inset-bottom));
+    gap: 10px;
+    width: 86vw;
+  }
+  #quote p {
+    font-size: 0.97rem;
+  }
+  footer .tool {
+    height: 45px;
+    padding: 0 13px;
+    font-size: 0.875rem;
+    gap: 7px;
+  }
+  footer .round {
+    height: 45px;
+    width: 45px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .thumb {
+    width: 32px;
+    height: 26px;
+  }
+  #tasks b {
+    min-width: 19px;
+    height: 19px;
+    font-size: 0.8rem;
+  }
+  #sounds span {
+    display: none;
+  }
+  #sounds {
+    width: 45px;
+    padding: 0;
+  }
+  .glass {
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+  }
+  #photo[data-scene='lake'] {
+    background-position: 76% 50%;
+  }
+  #photo[data-scene='rain'],
+  #photo[data-scene='library'] {
+    background-position: 77% 50%;
+  }
+  .veil {
+    background: linear-gradient(
+        to bottom,
+        #0c102767,
+        #0e0e2e22 24%,
+        #100f3059 47%,
+        #08091c40 65%,
+        #06061d8e
+      ),
+      rgba(8, 6, 36, var(--dim, 0.06));
+  }
+  #panel,
+  #panel.wide,
+  #panel.drawer {
+    border-radius: 24px;
+    max-height: 91dvh;
+    width: calc(100% - 24px);
+    margin: auto;
+  }
+  #panel #inside,
+  #panel.wide #inside {
+    --pad: 18px;
+    max-height: calc(91dvh - 2px);
+  }
+  #panel header {
+    padding: 19px var(--pad) 16px;
+  }
+  #panel h2 {
+    font-size: 1.3rem;
+  }
+  #panel h3 {
+    font-size: 1.02rem;
+  }
+  .content {
+    padding: 19px var(--pad);
+  }
+  .stack {
+    gap: 14px;
+  }
+  .grid {
+    gap: 10px;
+  }
+  .mobile-one {
+    grid-template-columns: 1fr;
+  }
+  .scene {
+    font-size: 0.88rem;
+    padding: 9px;
+    aspect-ratio: 1.5;
+    border-radius: 14px;
+  }
+  .week {
+    gap: 4px;
+  }
+  .week button {
+    height: 78px;
+    border-radius: 11px;
+  }
+  .week small,
+  .plot small {
+    font-size: 0.78rem;
+  }
+  .week b {
+    font-size: 1rem;
+  }
+  .card {
+    padding: 13px;
+    border-radius: 15px;
+  }
+  .metric {
+    font-size: 1.12rem;
+  }
+  .trio .card {
+    padding: 9px;
+  }
+  .trio .card .caption {
+    font-size: 0.79rem;
+  }
+  .primary,
+  .secondary,
+  .danger {
+    font-size: 0.92rem;
+    padding: 0 13px;
+  }
+  .tabs button {
+    font-size: 0.83rem;
+  }
+  .plot {
+    gap: 4px;
+  }
+  .rank {
+    gap: 7px;
+  }
+  .rank strong {
+    font-size: 0.9rem;
+  }
+  .trio input {
+    padding: 10px;
+  }
+  .sceneGrid {
+    gap: 11px;
+  }
+}
+@media (max-width: 380px) {
+  #account:not(.logged) {
+    font-size: 0 !important;
+    gap: 0;
+    min-width: 39px;
+  }
+  #scenes {
+    padding-right: 9px;
+  }
+  .modes button {
+    padding: 0 11px;
+    font-size: 0.84rem;
+  }
+  .tools {
+    gap: 5px;
+  }
+  #tasks {
+    padding: 0 10px;
+  }
+  .week small,
+  nav button {
+    font-size: 0.72rem;
+  }
+  nav button {
+    padding-inline: 3px;
+  }
+  #profile {
+    gap: 4px;
+  }
+}
+@media (max-height: 760px) {
+  #quote {
+    bottom: calc(9.8% + env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  #quote p {
+    font-size: 0.965rem;
+  }
+  #courseChoice {
+    margin-top: 14px;
+  }
+  #digits {
+    margin: 12px 0 18px;
+    font-size: min(25vw, 19vh);
+  }
+  #digits.big {
+    font-size: min(21vw, 16vh);
+  }
+  #controls .round {
+    width: 46px;
+    height: 46px;
+  }
+  #start {
+    min-width: 170px;
+    height: 52px;
+    font-size: 1.028rem;
+  }
+  .modes button {
+    min-height: 35px;
+  }
+}
+@media (max-height: 760px) and (max-width: 860px) {
+  #quote {
+    bottom: calc(13% + env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  #clock {
+    top: 50%;
+  }
+  #top nav {
+    top: 51px;
+  }
+  #courseChoice {
+    margin-top: 9px;
+  }
+}
+@media (max-height: 650px) {
+  :root {
+    --bottom: 10px;
+  }
+  #top {
+    top: 6px;
+  }
+  #digits {
+    margin: 8px 0 14px;
+    font-size: min(23vw, 16vh);
+  }
+  #start {
+    height: 45px;
+  }
+  #quote .ornament {
+    display: none;
+  }
+  #quote {
+    bottom: 12.4%;
+  }
+  #quote p {
+    font-size: 0.88rem;
+  }
+  #clock {
+    top: 50%;
+  }
+  #notifications {
+    top: 19%;
+  }
+  .modes button {
+    min-height: 31px;
+  }
+  #courseChoice {
+    margin-top: 7px;
+  }
+}
+@media (max-height: 539px) {
+  #quote {
+    display: none;
+  }
+  #courseChoice {
+    margin-top: 5px;
+  }
+  nav.glass {
+    top: 0;
+    width: auto;
+    border-radius: 27px;
+  }
+  nav button {
+    min-height: 34px;
+    padding: 0 10px;
+    justify-content: center;
+    flex-direction: row;
+    font-size: 0;
+    gap: 0;
+  }
+  #profile #streak {
+    display: none;
+  }
+  #account:not(.logged) {
+    font-size: 0 !important;
+    gap: 0;
+    min-width: 39px;
+    height: 38px;
+  }
+  .brand span {
+    display: none;
+  }
+  #controls .round {
+    height: 38px;
+    width: 38px;
+  }
+  #clock {
+    top: 52%;
+  }
+  #quote p {
+    font-size: 0.84rem;
+  }
+  .modes {
+    padding: 3px;
+  }
+  .modes button {
+    font-size: 0.83rem;
+  }
+  #digits {
+    font-size: min(22vw, 19vh);
+  }
+}
+@media (max-height: 450px) {
+  #start {
+    height: 40px;
+  }
+  #courseChoice {
+    font-size: 0.88rem;
+  }
+  #digits {
+    margin: 8px 0 10px;
+  }
+  #clock {
+    top: 54%;
+  }
+  footer .tool span:not(.thumb),
+  #tasks b {
+    display: none;
+  }
+  footer .tool,
+  .tools .round,
+  footer #sounds,
+  footer #tasks,
+  footer #scenes {
+    height: 36px;
+    width: 36px;
+    padding: 0;
+  }
+  .thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
