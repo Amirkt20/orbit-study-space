@@ -733,3 +733,55 @@ kbd {
 body:has(dialog[open]) #stage {
   pointer-events: none;
 }
+.scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.transport {
+  background: linear-gradient(105deg, #907eef38, #8387e417);
+  border: 1px solid var(--line);
+  padding: 14px 10px 14px 16px;
+  border-radius: 18px;
+  gap: 3px;
+}
+.transport .bare {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+#toggleMusic {
+  background: var(--lilac);
+  color: var(--ink);
+  height: 40px;
+  width: 40px;
+}
+#trackName {
+  font-weight: 580;
+  margin-top: 2px;
+}
+.trackControl,
+.duration {
+  flex-shrink: 0;
+}
+.trackControl {
+  display: flex;
+  color: var(--lilac);
+}
+.duration {
+  font-variant-numeric: tabular-nums;
+}
+.repeat {
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: .86rem;
+  border-radius: 12px;
+}
+.repeat[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--lilac);
+}

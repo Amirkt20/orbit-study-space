@@ -114,6 +114,27 @@ i {
   background-repeat: no-repeat;
   transition: opacity 0.42s ease;
 }
+#photo[data-scene='hearth'] {
+  background-position: 3% 57%;
+}
+#photo[data-scene='meadow'] {
+  background-position: 5% 50%;
+}
+#photo[data-scene='cascade'] {
+  background-position: 16% 50%;
+}
+#photo[data-scene='dunes'] {
+  background-position: 95% 67%;
+}
+#photo[data-scene='summit'] {
+  background-position: 92% 38%;
+}
+#photo[data-scene='rail'] {
+  background-position: 86% 55%;
+}
+#photo[data-scene='orbit'] {
+  background-position: 38% 50%;
+}
 #photo[data-scene='lake'] {
   background-position: 60% 50%;
 }
@@ -403,6 +424,9 @@ nav .ico {
   fill: currentColor;
   stroke-width: 2.6px;
 }
+#photo[data-scene='summit'] ~ .veil,
+#photo[data-scene='courtyard'] ~ .veil,
+#photo[data-scene='meadow'] ~ .veil,
 #photo[data-scene='library'] ~ .veil,
 #photo[data-scene='forest'] ~ .veil,
 #photo[data-scene='balloons'] ~ .veil,
