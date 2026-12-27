@@ -1,6 +1,6 @@
 # Orbit
 
-A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings and ten live scenes. The application interface is in English.
+A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings, 20 live scenes and 13 instrumental recordings. The application interface is in English.
 
 [Open Orbit](https://orbit-study-space.pages.dev/) · [Run locally](#run-locally) · [Cloudflare Pages](#cloudflare-pages)
 
@@ -14,6 +14,12 @@ Open the live site and choose **Sign in → Create account** to join the shared 
 4. A full session is recorded automatically. Default focus and break lengths are 25, 5 and 15 minutes. A long break follows four completed sessions. Change these settings and your daily goal under the sliders. An unattended break never starts another focus session.
 5. Check off a task to remove it. Undo is available briefly. Open **Insights** to see a daily goal, weekly totals, a streak, recent sessions and CSV export.
 6. Press **F** for a quieter view. **Esc** dismisses a dialog or exits focus view. The quote changes every fifteen minutes while the page is open.
+
+## Scenes and sounds
+
+Choose **Scenes → New** to see Jellyfish Reef, Lantern River, Earthrise, Night Express, Fireside Cabin, Persian Courtyard, Above the Clouds, Jade Falls, Sahara Starlight and Lavender Hills. **Originals** keeps the original ten in one place. Motion follows your device’s reduced-motion preference until you change it. Adjust **Dim** to make the timer easier to read.
+
+Choose **Sounds → Music** and select a recording. The playlist advances to the next instrumental automatically and wraps at the end. Use the arrows to skip, pause and resume from the same position, or select **Repeat one**. The first ten recordings add about 43 minutes of music. **Ambience & files** has offline sounds and a local file picker.
 
 ## Run locally
 
@@ -75,9 +81,24 @@ Only running focus intervals count. Half-open intervals split correctly at midni
 
 ### Media and privacy
 
-The ten scenes use original landscape artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and piano tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
+The 20 scenes use original landscape artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and instrumental tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
 
-The quiet piano choices stream these public-domain recordings dedicated under CC0.
+### Recording credits
+
+The player streams public domain and CC0 recordings from Wikimedia Commons. Each link opens the recording credits and license information.
+
+- [Nocturne in E-flat · Chopin · Peter Johnston (Musopen)](https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg) · 4:19 · CC0
+- [Spanish Romance · Anonymous · Jim Greeninger (Musopen)](https://commons.wikimedia.org/wiki/File:Romance_An%C3%B3nimo_%28Jeux_interdits%29.ogg) · 2:47 · CC0
+- [Morning Mood · Grieg · Musopen Symphony Orchestra](https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg) · 3:49 · Public domain
+- [Goldberg Variations · Aria · Bach · Kimiko Ishizaka](https://commons.wikimedia.org/wiki/File:Goldberg_Variations_01_Aria.ogg) · 5:00 · CC0
+- [Moonlight Sonata · Adagio · Beethoven · Paul Pitman (Musopen)](https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg) · 5:36 · Public domain
+- [Gran Vals · Tárrega · Joni Ikäläinen](https://commons.wikimedia.org/wiki/File:Francisco_T%C3%A1rrega_-_Gran_Vals.ogg) · 3:02 · CC0
+- [Träumerei · Schumann · Musopen](https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood%2C_op._15_-_vii._dreaming.ogg) · 3:23 · Public domain
+- [Raindrop Prelude · Chopin · Giorgi Latsabidze](https://commons.wikimedia.org/wiki/File:Chopin_Prelude_Op_28_N_15_Giorgi_Latsabidze_performs.ogg) · 5:14 · Public domain
+- [Intermezzo in A major · Brahms · Musopen](https://commons.wikimedia.org/wiki/File:Johannes_Brahms_-_klavierstucke%2C_op._118_-_ii._intermezzo.ogg) · 5:28 · Public domain
+- [Peer Gynt · Åse’s Death · Grieg · Musopen Symphony Orchestra](https://commons.wikimedia.org/wiki/File:Peer_Gynt_Suite_No._1%2C_Op._46_-_II._Aase%27s_Death.ogg) · 4:34 · CC0
+
+Original piano selection (CC0)
 
 - [Gymnopédie No. 1, Erik Satie, Teknopazzo](https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1..ogg)
 - [Prelude in C major, J. S. Bach, Kimiko Ishizaka](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg)

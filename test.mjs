@@ -133,6 +133,16 @@ log('Server HTML is separate from fingerprinted scene images and loads them on d
 const fileHTML = read('dist/Orbit.html');
 assert.ok(fileHTML.includes('const SERVER=false'));
 for (const k of [
+  'abyss',
+  'dunes',
+  'hearth',
+  'meadow',
+  'lanterns',
+  'courtyard',
+  'orbit',
+  'rail',
+  'summit',
+  'cascade',
   'lake',
   'snow',
   'forest',
