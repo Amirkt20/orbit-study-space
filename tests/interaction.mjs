@@ -75,13 +75,33 @@ const mem = () => {
     removeItem: (k) => m.delete(k),
   };
 };
+let audio;
 const mocks = {
   document,
   window: {},
   navigator: {},
   crypto,
   Audio: class {
+    constructor() {
+      audio = this;
+      this.supportsVorbis = true;
+      this.ended = false;
+    }
+    canPlayType() {
+      return this.supportsVorbis ? 'probably' : '';
+    }
     play() {
+      this.ended = false;
+      if (this.holdNext) {
+        this.holdNext = false;
+        return new Promise((resolve) => {
+          this.release = resolve;
+        });
+      }
+      if (this.failNext) {
+        this.failNext = false;
+        return Promise.reject(Error('Unsupported format'));
+      }
       return Promise.resolve();
     }
     pause() {}
@@ -105,7 +125,7 @@ const mocks = {
 const code = env
   .replace(
     'boot().catch(report);',
-    'return boot().then(()=>({actions,forms,scene,plan,clock,doc:()=>doc,refreshQuote,quote:()=>quoteIndex,SCENES}));'
+    'return boot().then(()=>({actions,forms,scene,plan,clock,doc:()=>doc,refreshQuote,quote:()=>quoteIndex,SCENES,IMAGES,tracks,playlist,player}));'
   )
   .replace('(()=>{', 'return (()=>{');
 const app = await new Function(...Object.keys(mocks), code)(...Object.values(mocks));
@@ -113,17 +133,90 @@ const { actions: a, forms: f, clock, plan } = app;
 const inside = () => field('#inside').innerHTML;
 assert.equal(field('#mm').textContent, '25');
 assert.ok(field('#start').innerHTML.includes('Start focus'));
-assert.equal(Object.keys(app.SCENES).length, 10);
+assert.equal(Object.keys(app.SCENES).length, 20);
+assert.equal(Object.values(app.SCENES).filter((s) => s.fresh).length, 10);
+a.sceneGroup('1');
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 10);
+assert.match(inside(), /Jellyfish Reef/);
+assert.doesNotMatch(inside(), /Twilight Lake/);
+a.sceneGroup('2');
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 10);
+assert.match(inside(), /Solar System/);
+assert.doesNotMatch(inside(), /Jellyfish Reef/);
+assert.equal(new Set(Object.values(app.IMAGES)).size, 20);
 for (const [id, scene] of Object.entries(app.SCENES)) {
   a.scenes();
   assert.ok(inside().includes(scene.title));
+  assert.ok(app.IMAGES[id].startsWith('data:image/'));
   a.scene(id);
   assert.equal(app.scene.current, id);
 }
 a.scene('lake');
 a.sounds();
 assert.match(inside(), /Gymnopédie/);
+const { player, playlist, tracks } = app;
+assert.equal(playlist.length, 13);
+assert.equal(playlist.filter((id) => tracks[id].fresh).length, 10);
+assert.equal(new Set(playlist.map((id) => tracks[id].file)).size, 13);
+assert.equal(player.current, '');
+for (const id of playlist) {
+  assert.ok(inside().includes(tracks[id].title));
+  await a.playTrack(id);
+  assert.equal(player.current, id);
+  assert.ok(audio.src.startsWith('https://upload.wikimedia.org/wikipedia/commons/'));
+  assert.ok(audio.src.includes(tracks[id].file));
+  assert.equal(field('#trackState').textContent, 'Playing');
+}
+audio.ended = true;
+await audio.onended();
+assert.equal(player.current, playlist[0]);
+await a.skipTrack('-1');
+assert.equal(player.current, playlist.at(-1));
+await a.skipTrack('1');
+assert.equal(player.current, playlist[0]);
+audio.currentTime = 41;
+await a.toggleMusic();
+assert.equal(field('#trackState').textContent, 'Paused');
+await a.toggleMusic();
+assert.equal(field('#trackState').textContent, 'Playing');
+assert.equal(audio.currentTime, 41);
+a.repeatOne();
+assert.equal(audio.loop, true);
+audio.ended = true;
+await audio.onended();
+assert.equal(player.current, playlist[0]);
+a.repeatOne();
+assert.equal(audio.loop, false);
+player.setVolume(0.23);
+assert.equal(audio.volume, 0.23);
+audio.failNext = true;
+await a.playTrack('romance');
+assert.match(audio.src, /\.mp3$/);
+audio.supportsVorbis = false;
+await a.playTrack('moonlight');
+assert.match(audio.src, /\.mp3$/);
+audio.supportsVorbis = true;
+audio.holdNext = true;
+const waiting = a.playTrack('aria');
+assert.equal(field('#trackState').textContent, 'Loading');
+await a.playTrack('dreaming');
+audio.release();
+await waiting;
+assert.equal(player.current, 'dreaming');
+assert.match(audio.src, /\.ogg$/);
+a.soundGroup('1');
+assert.match(inside(), /Choose your own audio/);
+assert.match(inside(), /Ocean waves/);
 a.dismiss();
+audio.ended = true;
+await audio.onended();
+assert.equal(player.current, 'raindrop');
+player.stop();
+assert.equal(audio.onended, null);
+assert.equal(player.current, '');
+console.log(
+  'PASS  20 live scenes, scene filters, 13 unique instrumentals, playlist, looping, pause, fallback and switching'
+);
 for (const name of ['courses', 'planner', 'settings', 'account', 'register', 'tasks', 'insights']) {
   a[name]();
   assert.ok(inside().length > 90);
@@ -176,5 +269,5 @@ await a.period('3');
 assert.match(field('#ranking').innerHTML, /fresh start/);
 Date.now = before;
 console.log(
-  'PASS  Ten scene initializers, panels, task creation and undo, course video UI, focus controls, timer settings and quote interval'
+  'PASS  Panels, task creation and undo, course video UI, focus controls, timer settings and quote interval'
 );

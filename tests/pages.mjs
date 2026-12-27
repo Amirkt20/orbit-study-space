@@ -50,5 +50,5 @@ env.DB.close();
 const source=file('dist/pages/index.html','utf8');
 assert.ok(source.includes('const SERVER=true'));
 assert.ok(!source.includes('appgprj_'));
-assert.equal([...source.matchAll(/\/media\/[a-z]+-\w{12}\.webp/g)].filter(m=>file('dist/pages'+m[0]).length>5000).length,9);
+assert.equal([...source.matchAll(/\/media\/[a-z]+-\w{12}\.webp/g)].filter(m=>file('dist/pages'+m[0]).length>5000).length,19);
 console.log('PASS  Direct Pages login and ranking across two users, five tables, backend readiness, assets');
