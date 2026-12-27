@@ -1,5 +1,75 @@
-/* CC0 performances streamed on demand. A chosen local file never leaves the device. */
+/* Public domain and CC0 performances streamed on demand. A chosen local file never leaves the device. */
 const tracks = {
+  nocturne: {
+    title: 'Nocturne in E-flat',
+    by: 'Chopin · Peter Johnston (Musopen)',
+    fresh: true,
+    duration: '4:19',
+    file: '0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg',
+  },
+  romance: {
+    title: 'Spanish Romance',
+    by: 'Anonymous · Jim Greeninger (Musopen)',
+    fresh: true,
+    duration: '2:47',
+    file: '3/33/Romance_An%C3%B3nimo_%28Jeux_interdits%29.ogg',
+  },
+  morning: {
+    title: 'Morning Mood',
+    by: 'Grieg · Musopen Symphony Orchestra',
+    fresh: true,
+    duration: '3:49',
+    file: '1/1a/Musopen_-_Morning.ogg',
+  },
+  aria: {
+    title: 'Goldberg Variations · Aria',
+    by: 'Bach · Kimiko Ishizaka',
+    fresh: true,
+    duration: '5:00',
+    file: '4/42/Goldberg_Variations_01_Aria.ogg',
+  },
+  moonlight: {
+    title: 'Moonlight Sonata · Adagio',
+    by: 'Beethoven · Paul Pitman (Musopen)',
+    fresh: true,
+    duration: '5:36',
+    file: '4/48/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg',
+  },
+  granvals: {
+    title: 'Gran Vals',
+    by: 'Tárrega · Joni Ikäläinen',
+    fresh: true,
+    duration: '3:02',
+    file: '9/95/Francisco_T%C3%A1rrega_-_Gran_Vals.ogg',
+  },
+  dreaming: {
+    title: 'Träumerei',
+    by: 'Schumann · Musopen',
+    fresh: true,
+    duration: '3:23',
+    file: '0/06/Robert_Schumann_-_scenes_from_childhood%2C_op._15_-_vii._dreaming.ogg',
+  },
+  raindrop: {
+    title: 'Raindrop Prelude',
+    by: 'Chopin · Giorgi Latsabidze',
+    fresh: true,
+    duration: '5:14',
+    file: 'd/d8/Chopin_Prelude_Op_28_N_15_Giorgi_Latsabidze_performs.ogg',
+  },
+  intermezzo: {
+    title: 'Intermezzo in A major',
+    by: 'Brahms · Musopen',
+    fresh: true,
+    duration: '5:28',
+    file: '7/7e/Johannes_Brahms_-_klavierstucke%2C_op._118_-_ii._intermezzo.ogg',
+  },
+  peer: {
+    title: 'Peer Gynt · Åse’s Death',
+    by: 'Grieg · Musopen Symphony Orchestra',
+    fresh: true,
+    duration: '4:34',
+    file: '2/26/Peer_Gynt_Suite_No._1%2C_Op._46_-_II._Aase%27s_Death.ogg',
+  },
   calm: {
     title: 'Gymnopédie No. 1',
     by: 'Erik Satie · Teknopazzo',
@@ -19,6 +89,7 @@ const tracks = {
   ocean: { title: 'Ocean waves', by: 'Offline ambience', icon: 'Waves' },
   air: { title: 'Deep brown noise', by: 'Offline ambience', icon: 'Wind' },
 };
+const playlist = Object.keys(tracks).filter((id) => tracks[id].file);
 const player = (() => {
   let ctx,
     source,
@@ -30,9 +101,20 @@ const player = (() => {
     requestNo = 0;
   let active = '',
     volume = ls.get('volume', 0.36),
+    repeat = ls.get('repeatOne', false),
+    paused = false,
     pending = false;
   const audio = new Audio();
-  audio.loop = true;
+  function setRepeat(one) {
+    repeat = one;
+    audio.loop = active === 'own' || repeat;
+    ls.set('repeatOne', repeat);
+    sync();
+  }
+  function skip(step) {
+    const n = playlist.indexOf(active);
+    return play(playlist[mod(n < 0 ? (step < 0 ? -1 : 0) : n + step, playlist.length)]);
+  }
   audio.preload = 'none';
   function ready() {
     try {
@@ -58,18 +140,35 @@ const player = (() => {
   }
   function sync() {
     const b = $('#sounds');
-    b.classList.toggle('playing', !!active);
-    b.title = active ? tracks[active].title : 'Sounds';
-    b.innerHTML = icon(active ? 'AudioLines' : 'Headphones') + '<span>Sounds</span>';
-    b.setAttribute('aria-label', active ? 'Sounds, playing ' + tracks[active].title : 'Sounds');
-    if (view === 'sounds')
-      document.querySelectorAll('[data-do="playTrack"]').forEach((el) => {
-        const playing = el.dataset.val === active;
-        el.setAttribute('aria-pressed', String(playing));
-        el.querySelector('.trackControl').innerHTML = icon(
-          playing ? (pending ? 'Loader' : 'Pause') : 'Play'
-        );
-      });
+    const title = active ? tracks[active].title : 'Study playlist';
+    const status = pending ? 'Loading' : paused ? 'Paused' : 'Playing';
+    const control = pending ? 'Loader' : active && !paused ? 'Pause' : 'Play';
+    b.classList.toggle('playing', !!active && !paused);
+    b.title = active ? title : 'Sounds';
+    b.innerHTML = icon(active && !paused ? 'AudioLines' : 'Headphones') + '<span>Sounds</span>';
+    b.setAttribute('aria-label', active ? 'Sounds, ' + status.toLowerCase() + ' ' + title : 'Sounds');
+    if (view !== 'sounds') return;
+    $('#trackName').textContent = title;
+    $('#trackState').textContent = active ? status : playlist.length + ' instrumentals';
+    const toggle = $('#toggleMusic');
+    toggle.innerHTML = icon(control);
+    const verb = pending
+      ? 'Cancel'
+      : paused
+      ? 'Resume'
+      : !active
+      ? 'Play'
+      : active && tracks[active].icon && active !== 'own'
+      ? 'Stop'
+      : 'Pause';
+    toggle.setAttribute('aria-label', verb + ' ' + title);
+    toggle.title = verb + ' ' + title;
+    $('#repeatOne')?.setAttribute('aria-pressed', String(repeat));
+    document.querySelectorAll('[data-do="playTrack"]').forEach((el) => {
+      const selected = el.dataset.val === active;
+      el.setAttribute('aria-pressed', String(selected && !paused));
+      el.querySelector('.trackControl').innerHTML = icon(selected ? control : 'Play');
+    });
   }
   function setVolume(value, persist = true) {
     volume = Number(value);
@@ -120,6 +219,8 @@ const player = (() => {
   }
   function stop() {
     ++requestNo;
+    audio.onended = audio.onerror = null;
+    paused = false;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -143,7 +244,28 @@ const player = (() => {
   }
   async function play(id) {
     if (active === id) {
-      stop();
+      if (pending || source) return stop();
+      if (!paused) {
+        audio.pause();
+        paused = true;
+        sync();
+        return;
+      }
+      const previous = requestNo;
+      pending = true;
+      sync();
+      try {
+        await audio.play();
+        if (previous === requestNo) {
+          pending = paused = false;
+          sync();
+        }
+      } catch {
+        if (previous === requestNo) {
+          stop();
+          report(Error('Cannot resume this recording. Try playing it again.'));
+        }
+      }
       return;
     }
     stop();
@@ -151,14 +273,14 @@ const player = (() => {
     const track = tracks[id];
     if (!track) return;
     active = id;
+    pending = !!track.file || id === 'own';
+    audio.loop = id === 'own' || repeat;
     sync();
     try {
       if (track.icon && id !== 'own') {
         ambient(id);
         return;
       }
-      pending = true;
-      sync();
       audio.volume = volume;
       const base = 'https://upload.wikimedia.org/wikipedia/commons/';
       const src = track.file;
@@ -174,6 +296,14 @@ const player = (() => {
         try {
           await audio.play();
           if (n === requestNo) {
+            audio.onended = () => {
+              if (n === requestNo && !audio.loop && audio.ended) return skip(1);
+            };
+            audio.onerror = () => {
+              if (n !== requestNo || !audio.error) return;
+              stop();
+              report(Error('Playback was interrupted. Try again or choose an offline sound.'));
+            };
             pending = false;
             sync();
           }
@@ -199,6 +329,11 @@ const player = (() => {
     chime,
     stop,
     play,
+    skip,
+    setRepeat,
+    get repeat() {
+      return repeat;
+    },
     setVolume,
     get current() {
       return active;
@@ -213,7 +348,7 @@ const player = (() => {
       localUrl = URL.createObjectURL(file);
       if (active === 'own') stop();
       tracks.own = { title: file.name, by: 'Your device', icon: 'FileAudio' };
-      openSounds();
+      openSounds(true);
       play('own');
     },
   };
