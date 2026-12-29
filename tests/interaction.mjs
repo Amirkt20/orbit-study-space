@@ -125,7 +125,7 @@ const mocks = {
 const code = env
   .replace(
     'boot().catch(report);',
-    'return boot().then(()=>({actions,forms,scene,plan,clock,doc:()=>doc,refreshQuote,quote:()=>quoteIndex,SCENES,IMAGES,tracks,playlist,player}));'
+    'return boot().then(()=>({actions,forms,scene,plan,clock,doc:()=>doc,refreshQuote,quote:()=>quoteIndex,SCENES,IMAGES,tracks,playlist,player,collections}));'
   )
   .replace('(()=>{', 'return (()=>{');
 const app = await new Function(...Object.keys(mocks), code)(...Object.values(mocks));
@@ -133,20 +133,24 @@ const { actions: a, forms: f, clock, plan } = app;
 const inside = () => field('#inside').innerHTML;
 assert.equal(field('#mm').textContent, '25');
 assert.ok(field('#start').innerHTML.includes('Start focus'));
-assert.equal(Object.keys(app.SCENES).length, 20);
-assert.equal(Object.values(app.SCENES).filter((s) => s.fresh).length, 10);
+assert.equal(Object.keys(app.SCENES).length, 40);
+assert.equal(Object.values(app.SCENES).filter((s) => s.fresh).length, 20);
 a.sceneGroup('1');
-assert.equal((inside().match(/data-do="scene"/g) || []).length, 10);
-assert.match(inside(), /Jellyfish Reef/);
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 20);
+assert.match(inside(), /Blue Note Loft/);
 assert.doesNotMatch(inside(), /Twilight Lake/);
 a.sceneGroup('2');
-assert.equal((inside().match(/data-do="scene"/g) || []).length, 10);
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 20);
 assert.match(inside(), /Solar System/);
-assert.doesNotMatch(inside(), /Jellyfish Reef/);
-assert.equal(new Set(Object.values(app.IMAGES)).size, 20);
+assert.match(inside(), /Jellyfish Reef/);
+assert.doesNotMatch(inside(), /Blue Note Loft/);
+assert.equal(new Set(Object.keys(app.SCENES).map((id) => app.IMAGES[id])).size, 40);
+assert.ok(app.IMAGES.gallery.startsWith('data:image/webp'));
+a.scenes();
+assert.equal((inside().match(/class="tilePhoto"/g) || []).length, 39);
+const gallery = inside();
 for (const [id, scene] of Object.entries(app.SCENES)) {
-  a.scenes();
-  assert.ok(inside().includes(scene.title));
+  assert.ok(gallery.includes(scene.title));
   assert.ok(app.IMAGES[id].startsWith('data:image/'));
   a.scene(id);
   assert.equal(app.scene.current, id);
@@ -155,9 +159,14 @@ a.scene('lake');
 a.sounds();
 assert.match(inside(), /Gymnopédie/);
 const { player, playlist, tracks } = app;
-assert.equal(playlist.length, 13);
-assert.equal(playlist.filter((id) => tracks[id].fresh).length, 10);
-assert.equal(new Set(playlist.map((id) => tracks[id].file)).size, 13);
+assert.equal(playlist.length, 33);
+assert.equal(playlist.filter((id) => tracks[id].genre === 'jazz').length, 10);
+assert.equal(new Set(playlist.map((id) => tracks[id].file)).size, 33);
+assert.equal(playlist.filter((id) => tracks[id].genre === 'classical').length, 10);
+assert.deepEqual(
+  app.collections.map((c) => c.ids.length),
+  [33, 10, 10, 13]
+);
 assert.equal(player.current, '');
 for (const id of playlist) {
   assert.ok(inside().includes(tracks[id].title));
@@ -211,11 +220,28 @@ a.dismiss();
 audio.ended = true;
 await audio.onended();
 assert.equal(player.current, 'raindrop');
+a.sounds();
+for (const group of [1, 2]) {
+  const ids = app.collections[group].ids;
+  a.collection(String(group));
+  assert.ok(inside().includes(tracks[ids[0]].title));
+  assert.ok(!inside().includes('Gymnopédie No. 1'));
+  await a.playTrack(ids.at(-1));
+  a.collection(String(3 - group));
+  audio.ended = true;
+  await audio.onended();
+  assert.equal(player.current, ids[0]);
+  assert.equal(player.group, group);
+  if (group === 1) assert.match(audio.src, /\.mp3$/);
+  a.collection(String(group));
+  await a.skipTrack('-1');
+  assert.equal(player.current, ids.at(-1));
+}
 player.stop();
 assert.equal(audio.onended, null);
 assert.equal(player.current, '');
 console.log(
-  'PASS  20 live scenes, scene filters, 13 unique instrumentals, playlist, looping, pause, fallback and switching'
+  'PASS  40 live scenes, gallery filters, 33 unique instrumentals, genre queues, playlist, looping, pause, fallback and switching'
 );
 for (const name of ['courses', 'planner', 'settings', 'account', 'register', 'tasks', 'insights']) {
   a[name]();
