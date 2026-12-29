@@ -61,42 +61,111 @@ forms.settingsForm = async (data) => {
   dismiss();
   toast('Focus settings saved.');
 };
+const savedScenes = () => {
+  const saved = ls.get('savedScenes', []);
+  return Array.isArray(saved) ? saved.filter((id) => Object.hasOwn(SCENES, id)) : [];
+};
+let sceneGroup = 0;
+function filterSceneTiles(q = '') {
+  let count = 0;
+  const saved = savedScenes();
+  document.querySelectorAll('.sceneTile').forEach((el) => {
+    const id = el.dataset.scene;
+    el.hidden =
+      (sceneGroup === 3 && !saved.includes(id)) ||
+      !SCENES[id].title.toLowerCase().includes(q.trim().toLowerCase());
+    if (!el.hidden) count++;
+  });
+  $('#noScene').hidden = count > 0;
+}
+function randomScene(favoritesOnly = false) {
+  const saved = savedScenes();
+  const pool = favoritesOnly && saved.length ? saved : Object.keys(SCENES);
+  const choices = pool.filter((id) => id !== scene.current);
+  return choices.length ? choices[Math.floor(Math.random() * choices.length)] : scene.current;
+}
 function openScenes(group = 0) {
   solarThumb();
-  const scenes = Object.entries(SCENES);
-  const recent = scenes.filter(([, s]) => s.fresh).length;
-  const visible = scenes.filter(([, s]) => !group || Boolean(s.fresh) === (group === 1));
+  sceneGroup = group;
+  const saved = savedScenes();
+  const all = Object.entries(SCENES);
+  const visible = all.filter(
+    ([id, s]) => !group || (group === 3 ? saved.includes(id) : Boolean(s.fresh) === (group === 1))
+  );
+  const buttons = visible
+    .map(([id, s]) => {
+      const picked = scene.current === id;
+      return (
+        '<div class="sceneTile" data-scene="' +
+        id +
+        '"><button class="scene" data-do="scene" data-val="' +
+        id +
+        '" aria-pressed="' +
+        picked +
+        '">' +
+        sceneThumb(id) +
+        (picked ? '<span class="checked">' + icon('Check') + '</span>' : '') +
+        esc(s.title) +
+        '</button><button class="saveScene" data-do="saveScene" data-val="' +
+        id +
+        '" aria-label="Favorite ' +
+        esc(s.title) +
+        '" aria-pressed="' +
+        saved.includes(id) +
+        '">' +
+        icon('Star') +
+        '</button></div>'
+      );
+    })
+    .join('');
   modal(
     'scenes',
     'Live scenes',
-    '<div class="stack">' +
-      '<div class="row between wrap">' +
+    '<div class="stack sceneShelf"><div class="row between wrap">' +
       sw('Motion', 'motion', scene.motion) +
-      '<label class="row">Dim <input type="range" min="0" max="60" value="' +
+      '<label class="row">Dim <input type="range" min="0" max="60" name="dim" aria-label="Dim background" value="' +
       scene.dim +
-      '" name="dim" aria-label="Dim background"></label></div>' +
-      tabs('sceneGroup', ['All · ' + scenes.length, 'New · ' + recent, 'Originals'], group) +
+      '"></label></div>' +
+      sw('Change scene each focus session', 'rotateScenes', ls.get('rotateScenes', false)) +
+      '<small>Star your favorites to rotate just those scenes.</small>' +
+      '<div class="row"><input type="search" class="flex" placeholder="Find a scene" name="sceneSearch" aria-label="Find a scene">' +
+      btn('shuffleScene', 'Surprise me', 'Sparkles', 'secondary small') +
+      '</div>' +
+      tabs(
+        'sceneGroup',
+        [
+          'All · ' + all.length,
+          'New · ' + all.filter(([, s]) => s.fresh).length,
+          'Originals',
+          'Favorites',
+        ],
+        group
+      ) +
       '<div class="grid sceneGrid" style="--gallery:url(' +
       IMAGES.gallery +
       ')">' +
-      visible
-        .map(
-          ([id, s]) =>
-            '<button class="scene" data-do="scene" data-val="' +
-            id +
-            '" aria-pressed="' +
-            (scene.current === id) +
-            '">' +
-            sceneThumb(id) +
-            (scene.current === id ? '<span class="checked">' + icon('Check') + '</span>' : '') +
-            esc(s.title) +
-            '</button>'
-        )
-        .join('') +
-      '</div></div>',
+      buttons +
+      '</div>' +
+      '<p class="caption" id="noScene" ' +
+      (visible.length ? 'hidden' : '') +
+      '>' +
+      (group === 3
+        ? 'No matching favorites. Tap a star in All to save a scene.'
+        : 'No matching scenes.') +
+      '</p></div>',
     { style: 'wide' }
   );
 }
+actions.saveScene = (id, b) => {
+  if (!SCENES[id]) return;
+  const saved = new Set(savedScenes());
+  if (saved.has(id)) saved.delete(id);
+  else saved.add(id);
+  ls.set('savedScenes', [...saved]);
+  b.setAttribute('aria-pressed', String(saved.has(id)));
+  if (sceneGroup === 3) filterSceneTiles($('[name=sceneSearch]').value || '');
+};
+actions.shuffleScene = () => actions.scene(randomScene());
 actions.scenes = () => openScenes();
 actions.sceneGroup = (id) => openScenes(Number(id));
 actions.scene = (id) => {

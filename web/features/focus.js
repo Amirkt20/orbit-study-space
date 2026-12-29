@@ -76,6 +76,7 @@ function drawHome() {
   $('#streak').title = days + '-day study streak';
   $('#streak').setAttribute('aria-label', $('#streak').title);
   $('#tasks b').textContent = p.tasks.length;
+  refreshReviewBadge();
   const subject =
     (task ? task.title + ' · ' : '') + (c?.title || (task ? 'General study' : 'Select course'));
   $('#courseChoice').innerHTML =
@@ -114,16 +115,28 @@ function paintTimer() {
 actions.toggle = async () => {
   player.ready();
   const t = clock();
-  if (
-    t.since === null &&
-    scene.current === 'solar' &&
-    ls.get('solarMusic', true) &&
-    !player.current &&
-    !started(t) &&
-    !t.mode
-  )
-    player.play('calm');
+  const fresh = !started(t) && !t.mode;
+  const preset = courseBy(plan().selected);
+  const target =
+    fresh && preset?.scene && Object.hasOwn(SCENES, preset.scene)
+      ? preset.scene
+      : fresh && ls.get('rotateScenes', false)
+      ? randomScene(true)
+      : scene.current;
+  if (fresh && !player.current) {
+    const track = playlist.includes(preset?.music)
+      ? preset.music
+      : target === 'solar' && ls.get('solarMusic', true)
+      ? 'calm'
+      : '';
+    if (track)
+      player.play(
+        track,
+        collections.findIndex((g, i) => i > 0 && g.ids.includes(track))
+      );
+  }
   await commit({ type: t.since === null ? 'start' : 'pause' });
+  if (fresh && clock().since !== null && target !== scene.current) scene.choose(target);
 };
 actions.skip = async () => {
   if (!clock().mode) return;
@@ -147,7 +160,7 @@ actions.saveFocus = async () => {
   const result = await commit({ type: 'finish' });
   dismiss();
   if (result.record)
-    toast(duration(result.record.dur, true) + ' of focus saved.', 'insights', 'View insights');
+    toast(duration(result.record.dur, true) + ' of focus saved.', 'captureCard', 'Add flashcard');
 };
 actions.reset = () => {
   if (!started(clock())) {

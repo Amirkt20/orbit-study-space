@@ -63,6 +63,10 @@ function openCourse(id) {
       btn('editCourse', 'Edit course', 'Pencil', 'secondary small', id) +
       '</div>' +
       (c.desc ? '<p class="desc dim">' + esc(c.desc) + '</p>' : '') +
+      '<div class="row wrap">' +
+      btn('courseCards', 'Flashcards · ' + deckFor(id).length, 'BookMarked', 'secondary small', id) +
+      btn('courseExams', 'Exams · ' + papersFor(id).length, 'GraduationCap', 'secondary small', id) +
+      '</div>' +
       '<div class="sep"></div><div class="row between"><h3>' +
       icon('ListChecks', c.color) +
       'Tasks <span class="badge">' +
@@ -129,6 +133,40 @@ function chooseCourse() {
       '</div>'
   );
 }
+function courseSpaceFields(c) {
+  const menu = (key, label, initial, choices) =>
+    field(
+      label,
+      '<select name="' +
+        key +
+        '"><option value="">' +
+        initial +
+        '</option>' +
+        choices
+          .map(
+            ([id, text]) =>
+              '<option value="' +
+              esc(id) +
+              '" ' +
+              (id === c?.[key] ? 'selected' : '') +
+              '>' +
+              esc(text) +
+              '</option>'
+          )
+          .join('') +
+        '</select>'
+    );
+  const scenes = Object.entries(SCENES)
+    .map(([id, s]) => [id, s.title])
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  const music = playlist.map((id) => [id, tracks[id].title]);
+  return (
+    '<div class="grid mobile-one">' +
+    menu('scene', 'Focus scene', 'Use my scene settings', scenes) +
+    menu('music', 'Focus music', 'Use my sound settings', music) +
+    '</div><p class="foot">This setup starts with a new focus session for this course. Current audio keeps playing.</p>'
+  );
+}
 function coursePanel(id) {
   const c = courseBy(id);
   const back = c
@@ -171,6 +209,7 @@ function coursePanel(id) {
           esc(c?.desc || '') +
           '</textarea>'
       ) +
+      courseSpaceFields(c) +
       '<div class="stack"><span class="caption">Course color</span><div class="row wrap" style="gap:15px;padding:0 4px 8px">' +
       colors +
       '</div></div>' +
@@ -191,6 +230,8 @@ forms.courseForm = async (data) => {
     title: data.title.trim(),
     desc: data.desc.trim(),
     color: data.color,
+    scene: data.scene || '',
+    music: data.music || '',
   };
   await change((p) => {
     if (data.id) p.courses = p.courses.map((x) => (x.id === data.id ? c : x));
@@ -229,7 +270,7 @@ actions.deleteCourse = (id) => {
   );
   confirmDialog(
     'Delete course?',
-    'This will remove the course and its remaining tasks. Your recorded study time will stay in Insights.',
+    'This will remove the course and its remaining tasks. Flashcards and exams will move to General study. Your recorded time will stay in Insights.',
     async () => {
       await change((p) => {
         p.courses = p.courses.filter((c) => c.id !== id);

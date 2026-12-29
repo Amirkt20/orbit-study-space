@@ -170,7 +170,9 @@ forms.taskForm = async (data) => {
   need(!data.time || data.date, 'Choose a date for this time.');
   const task = { ...data, id: data.id || uid(), title: data.title.trim() };
   await change((p) => {
-    p.tasks = data.id ? p.tasks.map((t) => (t.id === data.id ? task : t)) : [...p.tasks, task];
+    p.tasks = data.id
+      ? p.tasks.map((t) => (t.id === data.id ? { ...t, ...task } : t))
+      : [...p.tasks, task];
   });
   taskFilter = '*';
   if (task.date) chosenDay = task.date;

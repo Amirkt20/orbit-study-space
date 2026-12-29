@@ -4,9 +4,13 @@ function openPlanner() {
     monday = new Date(range(1, d)[0]);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const items = plan().tasks.filter((t) => t.date === chosenDay);
+  const exams = papersFor('*');
+  const datedExams = exams.filter((e) => e.date === chosenDay);
   const unscheduled = plan().tasks.filter((t) => !t.date);
   const body =
-    '<div class="stack"><div class="row between wrap"><div class="row">' +
+    '<div class="stack">' +
+    plannerExamSummary(exams) +
+    '<div class="row between wrap"><div class="row">' +
     bare('weekPrev', 'ChevronLeft', 'Previous week') +
     '<h3>' +
     format(d, { month: 'long', year: 'numeric' }) +
@@ -24,7 +28,8 @@ function openPlanner() {
     week
       .map((day) => {
         const key = dateKey(day),
-          n = plan().tasks.filter((t) => t.date === key).length;
+          n = plan().tasks.filter((t) => t.date === key).length,
+          paperCount = exams.filter((e) => e.date === key).length;
         return (
           '<button data-do="chooseDay" class="' +
           (key === today() ? 'today' : '') +
@@ -36,12 +41,13 @@ function openPlanner() {
           format(day, { dateStyle: 'full' }) +
           ', ' +
           plural(n, 'task') +
+          (paperCount ? ', ' + plural(paperCount, 'exam') : '') +
           '"><small>' +
           format(day, { weekday: 'short' }) +
           '</small><b>' +
           day.getDate() +
           '</b><em style="opacity:' +
-          (n ? 1 : 0) +
+          (paperCount ? '1;background:#ffbc83' : n ? 1 : 0) +
           '"></em></button>'
         );
       })
@@ -52,6 +58,7 @@ function openPlanner() {
     '</h3>' +
     btn('newTask', 'Add task', 'Plus', 'primary small') +
     '</div>' +
+    datedExams.map(examRow).join('') +
     (items.length
       ? '<div>' + taskRows(items) + '</div>'
       : empty('CalendarCheck', 'No tasks scheduled', 'Pick a time to study or leave the day open.')) +
