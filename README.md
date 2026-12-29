@@ -1,6 +1,6 @@
 # Orbit
 
-A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings, 40 live scenes and 33 instrumental recordings. The application interface is in English.
+A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings, spaced flashcard review, exam planning, 60 live scenes and 33 instrumental recordings. The application interface is in English.
 
 [Open Orbit](https://orbit-study-space.pages.dev/) · [Run locally](#run-locally) · [Cloudflare Pages](#cloudflare-pages)
 
@@ -23,9 +23,21 @@ Open the live site and choose **Sign in → Create account** to join the shared 
 5. Check off a task to remove it. Undo is available briefly. Open **Insights** to see a daily goal, weekly totals, a streak, recent sessions and CSV export.
 6. Press **F** for a quieter view. **Esc** dismisses a dialog or exits focus view. The quote changes every fifteen minutes while the page is open.
 
+## Review and exam prep
+
+Open **Review** or press **R**. The seven stars show the last week of recorded focus, with one star per day. Select a course to narrow the chart, due cards, upcoming exams and suggested task to that subject. Use **Focus now** to start the suggested task.
+
+- **Flashcards** lets you write your own questions or paste up to 100 lines at once. Separate the question and answer with a tab or a vertical bar. You can also create a card from the prompt after saving a focus session.
+- **Review** hides each answer until you reveal it with Space. Use **Again** (1) for a ten-minute retry, **Good** (2) to advance one step or **Easy** (3) to advance two. The steps are 1, 3, 7, 14, 30 and 60 days. Each round covers the cards due when you started it. **Practice all** leaves the schedule unchanged.
+- **Exams** accepts a date and an optional list of topics. Each line becomes a task. The first is scheduled today and the last on the day before the exam, with intervening topics spaced evenly. A single topic or a same-day exam starts today. Open an exam to change its date and select **Reschedule remaining topics** to move unfinished work. Removing an exam keeps its tasks.
+
+Signed-in accounts sync flashcards and exam plans along with course settings. Guest data stays in the browser. Deleting a course moves its flashcards and exams to General study.
+
 ## Scenes and sounds
 
-Choose **Scenes → New** to explore 20 new settings. Watch the koi swim, follow the cable cars through the Alps or study beside a rain-streaked window in Blue Note Loft. **Originals** keeps all 20 earlier scenes, including Solar System and Persian Courtyard. **Motion** follows your reduced-motion preference until you change it. Adjust **Dim** to make the timer easier to read.
+Choose **Scenes → New** to explore 20 more settings, including Tehran by Night, Kyoto After Rain, Mars Approach, Wisteria Walk and Aurora Lodge. **Originals** contains the earlier 40. Search by name, star favorites or use **Surprise me** to jump to a different scene. Turn on **Change scene each focus session** to rotate through favorites or the full gallery if you have no favorites. These preferences stay in your browser. **Motion** respects your device’s reduced-motion preference until changed. Adjust **Dim** to make the timer easier to read.
+
+Choose **Courses → Edit course** to assign a scene and a track to a subject. A new focus session uses that scene in place of rotation and starts the chosen music if the player is idle. Resuming a paused timer keeps your current setup.
 
 Choose **Sounds → Music** and play a track from a collection to keep listening to that collection. Select **All** for the full 33-track playlist. The player advances automatically and wraps at the end. Use the arrows to skip, pause and resume from the same position, or select **Repeat one**.
 
@@ -76,7 +88,7 @@ npm test
 | Layout | `web/index.html`, `web/styles/` | Shell, theme, dialogs, small screens |
 | Timer rules | `web/core.js` | Pure state transitions, minute limits, breaks and scoring |
 | Shell | `web/app.js`, `web/events.js` | Actions, forms, keyboard shortcuts, refresh and messaging |
-| Feature views | `web/features/` | Courses, tasks, planner, focus, insights, leaderboard, settings, sound and video matching |
+| Feature views | `web/features/` | Courses, tasks, planner, flashcards, exams, focus, insights, leaderboard, settings, sound and video matching |
 | Scene rendering | `web/scenes/` | Shared animation clock, scene registry, effects and orbital renderer |
 | Data | `web/store.js` | Guest and offline accounts, authenticated API transport |
 | Server | `worker/router.js`, `worker/ranking.js`, `worker/pages-entry.js` | Profiles, sessions, validation, ranking queries and Pages routing |
@@ -85,7 +97,7 @@ npm test
 
 ### Add a scene
 
-Add a WebP image to `assets` with a short identifier as its filename. Implement the drawing function in a new JavaScript file under `web/scenes`. Register the identifier, title and factory in `registry.js`. The factory receives a 2D context, CSS viewport width, height and an image-to-screen coordinate mapper. It returns a drawing function that accepts elapsed seconds. The shared engine handles frame scheduling, motion preferences, hidden tabs and viewport changes. Set `fresh: true` to include a scene under **New**. The gallery uses a single 8 × 5 sheet of 320 × 180 thumbnails in `assets/gallery.webp`. Its row order follows `galleryIds` in the registry. Scenes outside the sheet use a lazy-loaded thumbnail automatically. Update tests for the new scene count. The build embeds images in the offline edition and generates cacheable versioned media URLs in the server edition.
+Add a WebP image to `assets` with a short identifier as its filename. Implement the drawing function in a new JavaScript file under `web/scenes`. Register the identifier, title and factory in `registry.js`. The factory receives a 2D context, CSS viewport width, height and an image-to-screen coordinate mapper. It returns a drawing function that accepts elapsed seconds. The shared engine handles frame scheduling, motion preferences, hidden tabs and viewport changes. Set `fresh: true` to include a scene under **New**. The gallery uses a single 10 × 6 sheet of 320 × 180 thumbnails in `assets/gallery.webp`. Its row order follows `galleryIds` in the registry. Scenes outside the sheet use a lazy-loaded thumbnail automatically. Update tests for the new scene count. The build embeds images in the offline edition and generates cacheable versioned media URLs in the server edition.
 
 ### Add a feature
 
@@ -97,7 +109,7 @@ Only running focus intervals count. Half-open intervals split correctly at midni
 
 ### Media and privacy
 
-The 40 scenes use original artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and instrumental tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
+The 60 scenes use original artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and instrumental tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
 
 ### Recording credits
 
