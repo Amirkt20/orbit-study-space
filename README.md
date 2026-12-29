@@ -1,8 +1,16 @@
 # Orbit
 
-A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings, 20 live scenes and 13 instrumental recordings. The application interface is in English.
+A study space with a focus timer, course notes, tasks, a weekly planner, study insights, rankings, 40 live scenes and 33 instrumental recordings. The application interface is in English.
 
 [Open Orbit](https://orbit-study-space.pages.dev/) · [Run locally](#run-locally) · [Cloudflare Pages](#cloudflare-pages)
+
+## See Orbit in action
+
+[![A focus session in Orbit, from Amsterdam Dusk to Blue Note Loft and Koi Garden](./orbit-preview.webp)](https://orbit-study-space.pages.dev/orbit-demo.mp4)
+
+[Watch the 720p demo](https://orbit-study-space.pages.dev/orbit-demo.mp4) · [Download the MP4](https://raw.githubusercontent.com/Amirkt20/orbit-study-space/main/assets/orbit-demo.mp4)
+
+This 21-second silent walkthrough shows how to start a focus timer, switch scenes, play jazz or classical music and enter focus view. [Try it live](https://orbit-study-space.pages.dev/) to hear the recordings.
 
 ## Start studying
 
@@ -17,9 +25,17 @@ Open the live site and choose **Sign in → Create account** to join the shared 
 
 ## Scenes and sounds
 
-Choose **Scenes → New** to see Jellyfish Reef, Lantern River, Earthrise, Night Express, Fireside Cabin, Persian Courtyard, Above the Clouds, Jade Falls, Sahara Starlight and Lavender Hills. **Originals** keeps the original ten in one place. Motion follows your device’s reduced-motion preference until you change it. Adjust **Dim** to make the timer easier to read.
+Choose **Scenes → New** to explore 20 new settings. Watch the koi swim, follow the cable cars through the Alps or study beside a rain-streaked window in Blue Note Loft. **Originals** keeps all 20 earlier scenes, including Solar System and Persian Courtyard. **Motion** follows your reduced-motion preference until you change it. Adjust **Dim** to make the timer easier to read.
 
-Choose **Sounds → Music** and select a recording. The playlist advances to the next instrumental automatically and wraps at the end. Use the arrows to skip, pause and resume from the same position, or select **Repeat one**. The first ten recordings add about 43 minutes of music. **Ambience & files** has offline sounds and a local file picker.
+Choose **Sounds → Music** and play a track from a collection to keep listening to that collection. Select **All** for the full 33-track playlist. The player advances automatically and wraps at the end. Use the arrows to skip, pause and resume from the same position, or select **Repeat one**.
+
+| Collection | Tracks | What you’ll hear |
+| --- | ---: | --- |
+| Jazz | 10 | Early jazz, from the Original Dixieland Jazz Band to King Oliver and Bix Beiderbecke. Some vintage recordings have audible surface noise. |
+| Classical | 10 | Solo piano, chamber music and orchestral works by Beethoven, Vivaldi, Chopin, Dvořák and others. |
+| Originals | 13 | The previous collection of piano, guitar and orchestral music. |
+
+**Ambience & files** includes three offline soundscapes and a local file picker.
 
 ## Run locally
 
@@ -69,7 +85,7 @@ npm test
 
 ### Add a scene
 
-Add a WebP image to `assets` with a short identifier as its filename. Implement the drawing function in a new JavaScript file under `web/scenes`. Register the identifier, title and factory in `registry.js`. The factory receives a 2D context, CSS viewport width, height and an image-to-screen coordinate mapper. It returns a drawing function that accepts elapsed seconds. The shared engine handles frame scheduling, motion preferences, hidden tabs and viewport changes. Update tests for the new scene count. The build embeds images in the offline edition and generates cacheable versioned media URLs in the server edition.
+Add a WebP image to `assets` with a short identifier as its filename. Implement the drawing function in a new JavaScript file under `web/scenes`. Register the identifier, title and factory in `registry.js`. The factory receives a 2D context, CSS viewport width, height and an image-to-screen coordinate mapper. It returns a drawing function that accepts elapsed seconds. The shared engine handles frame scheduling, motion preferences, hidden tabs and viewport changes. Set `fresh: true` to include a scene under **New**. The gallery uses a single 8 × 5 sheet of 320 × 180 thumbnails in `assets/gallery.webp`. Its row order follows `galleryIds` in the registry. Scenes outside the sheet use a lazy-loaded thumbnail automatically. Update tests for the new scene count. The build embeds images in the offline edition and generates cacheable versioned media URLs in the server edition.
 
 ### Add a feature
 
@@ -81,11 +97,39 @@ Only running focus intervals count. Half-open intervals split correctly at midni
 
 ### Media and privacy
 
-The 20 scenes use original landscape artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and instrumental tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
+The 40 scenes use original artwork and procedural animation. Planet distances, periods and sizes are compressed for visibility. The course library matches 85 curated YouTube links by course title, description and lecture. The match runs locally. For topics without a match there are lecture and worked-example searches. Opening a search sends the selected course and task titles to YouTube. Course descriptions are excluded from search URLs. External videos and instrumental tracks require internet access and may change or become unavailable. Rain, surf and brown noise work offline. You can also choose an audio file from the device. It is never uploaded.
 
 ### Recording credits
 
 The player streams public domain and CC0 recordings from Wikimedia Commons. Each link opens the recording credits and license information.
+
+#### Classic jazz
+
+- [Somebody Loves Me · Paul Whiteman Orchestra · 1924](https://commons.wikimedia.org/wiki/File:Somebody_Loves_Me-Victor_19414-Paul_Whiteman_Orchestra.mp3) · 2:34 · Public domain
+- [Copenhagen · Bix Beiderbecke & The Wolverines · 1924](https://commons.wikimedia.org/wiki/File:BixBeiderbecke-Copenhagen.ogg) · 2:31 · Public domain
+- [Krooked Blues · King Oliver’s Creole Jazz Band · 1923](https://commons.wikimedia.org/wiki/File:King_Oliver%27s_Creole_Jazz_Band--_%22Krooked_Blues%22_%281923%29.ogg) · 2:55 · Public domain
+- [Rhapsody in Blue · Gershwin & Paul Whiteman Orchestra · 1924](https://commons.wikimedia.org/wiki/File:1st_recording_of_Rhapsody_In_Blue_-_Paul_Whiteman_Orch._and_George_Gershwin_piano_%281924_version%29.ogg) · 9:06 · Public domain
+- [Jazz Me Blues · Original Dixieland Jazz Band · 1921](https://commons.wikimedia.org/wiki/File:OriginalDixielandJassBand-JazzMeBlues.ogg) · 2:59 · Public domain
+- [The Charleston · Golden Gate Orchestra · 1925](https://commons.wikimedia.org/wiki/File:Charleston_%281925%29_-_Edison_51542-R.ogg) · 4:08 · Public domain
+- [Hot Lips · Paul Whiteman Orchestra · 1922](https://commons.wikimedia.org/wiki/File:Hot_Lips.ogg) · 3:13 · Public domain
+- [Livery Stable Blues · Original Dixieland Jazz Band · 1917](https://commons.wikimedia.org/wiki/File:ODJB_Livery_Stable_Blues_1917.ogg) · 3:10 · Public domain
+- [Dixie Jass Band One-Step · Original Dixieland Jazz Band · 1917](https://commons.wikimedia.org/wiki/File:OriginalDixielandJassBand_DixieJassBandOneStep1917.ogg) · 2:35 · Public domain
+- [Tiger Rag · Original Dixieland Jazz Band · 1918](https://commons.wikimedia.org/wiki/File:Tiger_Rag_ODJB.ogg) · 3:05 · Public domain
+
+#### Classical
+
+- [Für Elise · Beethoven · Gaodifan](https://commons.wikimedia.org/wiki/File:FurElise.ogg) · 2:57 · Public domain
+- [Mandolin Concerto in C major · Vivaldi · The Milan Baroque Soloists](https://commons.wikimedia.org/wiki/File:Antonio_Vivaldi%2C_Mandolin_Concerto_in_C_major%2C_RV_425.ogg) · 8:20 · Public domain
+- [Gymnopédie No. 3 · Satie · Teknopazzo](https://commons.wikimedia.org/wiki/File:Gymnop%C3%A9die_no.3.ogg) · 2:36 · CC0
+- [Waltz in A minor, Op. 34 No. 2 · Chopin · Luke Faulkner](https://commons.wikimedia.org/wiki/File:Chopin_-_Waltz_op._34_no_2.ogg) · 5:03 · CC0
+- [Prelude in B minor · Bach / Siloti · Felipe Sarro](https://commons.wikimedia.org/wiki/File:Bach-Siloti%2C_Prelude_in_B_minor_%28J._S._Bach%2C_arranged_Siloti%29%2C_arrangement_of_Prelude_in_E_minor_BWV_855a.ogg) · 4:26 · CC0
+- [In the Steppes of Central Asia · Borodin · Musopen Symphony Orchestra](https://commons.wikimedia.org/wiki/File:Alexander_Borodin_-_In_The_Steppes_Of_Central_Asia.ogg) · 7:38 · CC0
+- [Nocturne in C minor, Op. posth. · Chopin · Diana Hughes](https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_21_in_C_minor_Posthumous_Diana_Hughes.ogg) · 3:13 · CC0
+- [Chant du ménestrel · Glazunov · Musopen](https://commons.wikimedia.org/wiki/File:Alexander_Glazunov_-_chant_du_menestrel%2C_op._71.ogg) · 3:52 · Public domain
+- [Introduction and Rondo Capriccioso · Saint-Saëns · Skidmore College Orchestra](https://commons.wikimedia.org/wiki/File:Camille_Saint-Saens_-_introduction_et_rondo_capriccioso%2C_op._28.ogg) · 9:21 · Public domain
+- [Carnival Overture · Dvořák · US Air Force Band](https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_carnival_overture%2C_op._92.ogg) · 10:56 · Public domain
+
+#### Original collection
 
 - [Nocturne in E-flat · Chopin · Peter Johnston (Musopen)](https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg) · 4:19 · CC0
 - [Spanish Romance · Anonymous · Jim Greeninger (Musopen)](https://commons.wikimedia.org/wiki/File:Romance_An%C3%B3nimo_%28Jeux_interdits%29.ogg) · 2:47 · CC0

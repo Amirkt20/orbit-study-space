@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync as file } from 'node:fs';
+import { readFileSync as file, readdirSync } from 'node:fs';
 import { serve } from './dist/server/index.js';
 import { database } from './server/sqlite.mjs';
 function log(msg) {
@@ -124,7 +124,7 @@ async function req(path, body = {}, cookie = '', clientId = 'studio', local = fa
 const page = await serve(new Request(origin + '/'), env, true);
 assert.equal(page.status, 200);
 const content = await page.text();
-assert.ok(content.includes('const SERVER=true') && content.length < 200000);
+assert.ok(content.includes('const SERVER=true') && content.length < 250000 && !content.includes('data:image/webp;base64,'));
 const lake = content.match(/\/media\/lake-[0-9a-f]{12}\.webp/)[0];
 const response = await serve(new Request(origin + lake), env, true);
 assert.equal(response.headers.get('content-type'), 'image/webp');
@@ -132,27 +132,9 @@ assert.deepEqual(Buffer.from(await response.arrayBuffer()), file('assets/lake.we
 log('Server HTML is separate from fingerprinted scene images and loads them on demand');
 const fileHTML = read('dist/Orbit.html');
 assert.ok(fileHTML.includes('const SERVER=false'));
-for (const k of [
-  'abyss',
-  'dunes',
-  'hearth',
-  'meadow',
-  'lanterns',
-  'courtyard',
-  'orbit',
-  'rail',
-  'summit',
-  'cascade',
-  'lake',
-  'snow',
-  'forest',
-  'sakura',
-  'library',
-  'balloons',
-  'northern',
-  'coast',
-  'rain',
-])
+const assets = readdirSync('assets').filter((name) => name.endsWith('.webp'));
+assert.equal(assets.length, 40);
+for (const k of assets.map(name => name.slice(0, -5)))
   assert.ok(fileHTML.includes('"' + k + '":"data:image/webp;base64,'));
 log('Both standalone and server editions packaged with embedded landscapes');
 const userA = { name: 'orbitA', password },
