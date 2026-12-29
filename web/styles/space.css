@@ -196,6 +196,66 @@ i {
 #photo[data-scene='sakuracity'] {
   background-position: 14% 47%;
 }
+#photo[data-scene='kyoto'] {
+  background-position: 24% 50%;
+}
+#photo[data-scene='tehran'] {
+  background-position: 88% 50%;
+}
+#photo[data-scene='orbitdesk'] {
+  background-position: 61% 50%;
+}
+#photo[data-scene='wisteria'] {
+  background-position: 73% 50%;
+}
+#photo[data-scene='observatory'] {
+  background-position: 90% 50%;
+}
+#photo[data-scene='highlands'] {
+  background-position: 12% 50%;
+}
+#photo[data-scene='venice'] {
+  background-position: 22% 50%;
+}
+#photo[data-scene='borealis'] {
+  background-position: 58% 50%;
+}
+#photo[data-scene='terrace'] {
+  background-position: 87% 50%;
+}
+#photo[data-scene='retro'] {
+  background-position: 33% 50%;
+}
+#photo[data-scene='sailing'] {
+  background-position: 11% 50%;
+}
+#photo[data-scene='caldera'] {
+  background-position: 14% 50%;
+}
+#photo[data-scene='solstice'] {
+  background-position: 88% 50%;
+}
+#photo[data-scene='marsh'] {
+  background-position: 88% 50%;
+}
+#photo[data-scene='marrakesh'] {
+  background-position: 59% 50%;
+}
+#photo[data-scene='polar'] {
+  background-position: 12% 50%;
+}
+#photo[data-scene='canyon'] {
+  background-position: 49% 50%;
+}
+#photo[data-scene='monsoon'] {
+  background-position: 17% 50%;
+}
+#photo[data-scene='station'] {
+  background-position: 89% 50%;
+}
+#photo[data-scene='fjord'] {
+  background-position: 88% 50%;
+}
 #sky {
   pointer-events: none;
 }
