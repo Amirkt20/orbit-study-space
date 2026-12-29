@@ -64,6 +64,7 @@ forms.settingsForm = async (data) => {
 function openScenes(group = 0) {
   solarThumb();
   const scenes = Object.entries(SCENES);
+  const recent = scenes.filter(([, s]) => s.fresh).length;
   const visible = scenes.filter(([, s]) => !group || Boolean(s.fresh) === (group === 1));
   modal(
     'scenes',
@@ -74,8 +75,10 @@ function openScenes(group = 0) {
       '<label class="row">Dim <input type="range" min="0" max="60" value="' +
       scene.dim +
       '" name="dim" aria-label="Dim background"></label></div>' +
-      tabs('sceneGroup', ['All · ' + scenes.length, 'New', 'Originals'], group) +
-      '<div class="grid sceneGrid">' +
+      tabs('sceneGroup', ['All · ' + scenes.length, 'New · ' + recent, 'Originals'], group) +
+      '<div class="grid sceneGrid" style="--gallery:url(' +
+      IMAGES.gallery +
+      ')">' +
       visible
         .map(
           ([id, s]) =>
@@ -83,9 +86,8 @@ function openScenes(group = 0) {
             id +
             '" aria-pressed="' +
             (scene.current === id) +
-            '"><img alt="" loading="lazy" decoding="async" src="' +
-            IMAGES[id] +
             '">' +
+            sceneThumb(id) +
             (scene.current === id ? '<span class="checked">' + icon('Check') + '</span>' : '') +
             esc(s.title) +
             '</button>'
@@ -101,7 +103,9 @@ actions.scene = (id) => {
   scene.choose(id);
   dismiss();
 };
-function openSounds(ambience = !!tracks[player.current]?.icon) {
+function openSounds(group = tracks[player.current]?.icon ? -1 : player.current ? player.group : 0) {
+  browsing = group;
+  const ambience = group < 0;
   const row = ([id, track]) =>
     '<button type="button" class="listrow" data-do="playTrack" data-val="' +
     id +
@@ -115,13 +119,20 @@ function openSounds(ambience = !!tracks[player.current]?.icon) {
     (track.duration ? '<small class="duration">' + track.duration + '</small>' : '') +
     '<span class="trackControl"></span></button>';
   const items = Object.entries(tracks);
-  const music = items.filter(([, track]) => track.file);
-  const newTracks = music.filter(([, track]) => track.fresh);
+  const sections = group ? [collections[group]] : collections.slice(1);
+  const section = ({ label, ids }) =>
+    '<section class="recordShelf"><h3>' +
+    esc(label) +
+    ' <span class="badge">' +
+    ids.length +
+    '</span></h3>' +
+    ids.map((id) => row([id, tracks[id]])).join('') +
+    '</section>';
   const volume = Math.round(player.volume * 100);
   modal(
     'sounds',
     'Sounds',
-    '<div class="stack">' +
+    '<div class="stack soundShelf">' +
       '<label class="row between">' +
       icon('Volume2') +
       '<span class="flex">Volume</span><input type="range" name="volume" min="0" max="100" value="' +
@@ -145,31 +156,29 @@ function openSounds(ambience = !!tracks[player.current]?.icon) {
           '<input type="file" id="soundFile" accept="audio/*" hidden>' +
           btn('pickAudio', 'Choose your own audio', 'FileAudio') +
           '<p class="foot">Ambience works offline. Your own audio stays on this device.</p>'
-        : '<div class="row between"><h3>New music <span class="badge">' +
-          newTracks.length +
-          '</span></h3>' +
-          '<button class="repeat row" id="repeatOne" data-do="repeatOne" aria-pressed="false">' +
+        : '<div class="stack">' +
+          tabs(
+            'collection',
+            collections.map((c) => c.title),
+            group
+          ) +
+          '<div class="row between"><small>Play in order</small><button class="repeat row" id="repeatOne" data-do="repeatOne" aria-pressed="false">' +
           icon('RotateCcw') +
           'Repeat one</button></div>' +
-          '<div>' +
-          newTracks.map(row).join('') +
-          '</div>' +
-          '<h3>Quiet piano</h3><div>' +
-          music
-            .filter(([, track]) => !track.fresh)
-            .map(row)
-            .join('') +
+          sections.map(section).join('') +
           '</div>' +
           sw('Start solar focus sessions with piano', 'solarMusic', ls.get('solarMusic', true)) +
-          '<p class="foot">Instrumentals stream from Wikimedia Commons and play in order. Select Repeat one to loop a recording.</p>') +
+          '<p class="foot">Music streams from Wikimedia Commons. Jazz recordings retain their original 78 rpm sound. Choose a collection to play only those tracks.</p>') +
       '</div>'
   );
   player.sync();
 }
 actions.sounds = () => openSounds();
-actions.soundGroup = (id) => openSounds(id === '1');
-actions.playTrack = (id) => player.play(id);
-actions.toggleMusic = () => player.play(player.current || playlist[0]);
+actions.soundGroup = (id) => openSounds(id === '1' ? -1 : player.group);
+actions.collection = (id) => openSounds(Number(id));
+actions.playTrack = (id) => player.play(id, browsing);
+actions.toggleMusic = () =>
+  player.current ? player.play(player.current, player.group) : player.skip(1);
 actions.skipTrack = (step) => player.skip(Number(step));
 actions.repeatOne = () => player.setRepeat(!player.repeat);
 actions.pickAudio = () => $('#soundFile').click();

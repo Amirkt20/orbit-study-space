@@ -1,72 +1,202 @@
 /* Public domain and CC0 performances streamed on demand. A chosen local file never leaves the device. */
 const tracks = {
+  somebody: {
+    title: 'Somebody Loves Me',
+    by: 'Paul Whiteman Orchestra · 1924',
+    genre: 'jazz',
+    duration: '2:34',
+    file: '7/77/Somebody_Loves_Me-Victor_19414-Paul_Whiteman_Orchestra.mp3',
+  },
+  copenhagen: {
+    title: 'Copenhagen',
+    by: 'Bix Beiderbecke & The Wolverines · 1924',
+    genre: 'jazz',
+    duration: '2:31',
+    file: 'd/d1/BixBeiderbecke-Copenhagen.ogg',
+  },
+  krooked: {
+    title: 'Krooked Blues',
+    by: 'King Oliver’s Creole Jazz Band · 1923',
+    genre: 'jazz',
+    duration: '2:55',
+    file: 'c/c6/King_Oliver%27s_Creole_Jazz_Band--_%22Krooked_Blues%22_%281923%29.ogg',
+  },
+  rhapsody: {
+    title: 'Rhapsody in Blue',
+    by: 'Gershwin & Paul Whiteman Orchestra · 1924',
+    genre: 'jazz',
+    duration: '9:06',
+    file: '1/16/1st_recording_of_Rhapsody_In_Blue_-_Paul_Whiteman_Orch._and_George_Gershwin_piano_%281924_version%29.ogg',
+  },
+  jazzme: {
+    title: 'Jazz Me Blues',
+    by: 'Original Dixieland Jazz Band · 1921',
+    genre: 'jazz',
+    duration: '2:59',
+    file: '6/62/OriginalDixielandJassBand-JazzMeBlues.ogg',
+  },
+  charleston: {
+    title: 'The Charleston',
+    by: 'Golden Gate Orchestra · 1925',
+    genre: 'jazz',
+    duration: '4:08',
+    file: '7/76/Charleston_%281925%29_-_Edison_51542-R.ogg',
+  },
+  hotlips: {
+    title: 'Hot Lips',
+    by: 'Paul Whiteman Orchestra · 1922',
+    genre: 'jazz',
+    duration: '3:13',
+    file: '0/0f/Hot_Lips.ogg',
+  },
+  stable: {
+    title: 'Livery Stable Blues',
+    by: 'Original Dixieland Jazz Band · 1917',
+    genre: 'jazz',
+    duration: '3:10',
+    file: '4/42/ODJB_Livery_Stable_Blues_1917.ogg',
+  },
+  onestep: {
+    title: 'Dixie Jass Band One-Step',
+    by: 'Original Dixieland Jazz Band · 1917',
+    genre: 'jazz',
+    duration: '2:35',
+    file: '0/00/OriginalDixielandJassBand_DixieJassBandOneStep1917.ogg',
+  },
+  tiger: {
+    title: 'Tiger Rag',
+    by: 'Original Dixieland Jazz Band · 1918',
+    genre: 'jazz',
+    duration: '3:05',
+    file: 'e/ea/Tiger_Rag_ODJB.ogg',
+  },
+  elise: {
+    title: 'Für Elise',
+    by: 'Beethoven · Gaodifan',
+    genre: 'classical',
+    duration: '2:57',
+    file: '7/7b/FurElise.ogg',
+  },
+  mandolin: {
+    title: 'Mandolin Concerto in C major',
+    by: 'Vivaldi · The Milan Baroque Soloists',
+    genre: 'classical',
+    duration: '8:20',
+    file: '6/60/Antonio_Vivaldi%2C_Mandolin_Concerto_in_C_major%2C_RV_425.ogg',
+  },
+  gymno: {
+    title: 'Gymnopédie No. 3',
+    by: 'Satie · Teknopazzo',
+    genre: 'classical',
+    duration: '2:36',
+    file: 'c/ce/Gymnop%C3%A9die_no.3.ogg',
+  },
+  waltz: {
+    title: 'Waltz in A minor, Op. 34 No. 2',
+    by: 'Chopin · Luke Faulkner',
+    genre: 'classical',
+    duration: '5:03',
+    file: '6/62/Chopin_-_Waltz_op._34_no_2.ogg',
+  },
+  siloti: {
+    title: 'Prelude in B minor',
+    by: 'Bach / Siloti · Felipe Sarro',
+    genre: 'classical',
+    duration: '4:26',
+    file: 'e/e0/Bach-Siloti%2C_Prelude_in_B_minor_%28J._S._Bach%2C_arranged_Siloti%29%2C_arrangement_of_Prelude_in_E_minor_BWV_855a.ogg',
+  },
+  steppes: {
+    title: 'In the Steppes of Central Asia',
+    by: 'Borodin · Musopen Symphony Orchestra',
+    genre: 'classical',
+    duration: '7:38',
+    file: 'b/be/Alexander_Borodin_-_In_The_Steppes_Of_Central_Asia.ogg',
+  },
+  posthumous: {
+    title: 'Nocturne in C minor, Op. posth.',
+    by: 'Chopin · Diana Hughes',
+    genre: 'classical',
+    duration: '3:13',
+    file: 'a/a0/Chopin_Nocturne_21_in_C_minor_Posthumous_Diana_Hughes.ogg',
+  },
+  minstrel: {
+    title: 'Chant du ménestrel',
+    by: 'Glazunov · Musopen',
+    genre: 'classical',
+    duration: '3:52',
+    file: '5/54/Alexander_Glazunov_-_chant_du_menestrel%2C_op._71.ogg',
+  },
+  rondo: {
+    title: 'Introduction and Rondo Capriccioso',
+    by: 'Saint-Saëns · Skidmore College Orchestra',
+    genre: 'classical',
+    duration: '9:21',
+    file: 'f/ff/Camille_Saint-Saens_-_introduction_et_rondo_capriccioso%2C_op._28.ogg',
+  },
+  carnival: {
+    title: 'Carnival Overture',
+    by: 'Dvořák · US Air Force Band',
+    genre: 'classical',
+    duration: '10:56',
+    file: 'b/b8/Antonin_Dvorak_-_carnival_overture%2C_op._92.ogg',
+  },
   nocturne: {
     title: 'Nocturne in E-flat',
     by: 'Chopin · Peter Johnston (Musopen)',
-    fresh: true,
     duration: '4:19',
     file: '0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg',
   },
   romance: {
     title: 'Spanish Romance',
     by: 'Anonymous · Jim Greeninger (Musopen)',
-    fresh: true,
     duration: '2:47',
     file: '3/33/Romance_An%C3%B3nimo_%28Jeux_interdits%29.ogg',
   },
   morning: {
     title: 'Morning Mood',
     by: 'Grieg · Musopen Symphony Orchestra',
-    fresh: true,
     duration: '3:49',
     file: '1/1a/Musopen_-_Morning.ogg',
   },
   aria: {
     title: 'Goldberg Variations · Aria',
     by: 'Bach · Kimiko Ishizaka',
-    fresh: true,
     duration: '5:00',
     file: '4/42/Goldberg_Variations_01_Aria.ogg',
   },
   moonlight: {
     title: 'Moonlight Sonata · Adagio',
     by: 'Beethoven · Paul Pitman (Musopen)',
-    fresh: true,
     duration: '5:36',
     file: '4/48/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg',
   },
   granvals: {
     title: 'Gran Vals',
     by: 'Tárrega · Joni Ikäläinen',
-    fresh: true,
     duration: '3:02',
     file: '9/95/Francisco_T%C3%A1rrega_-_Gran_Vals.ogg',
   },
   dreaming: {
     title: 'Träumerei',
     by: 'Schumann · Musopen',
-    fresh: true,
     duration: '3:23',
     file: '0/06/Robert_Schumann_-_scenes_from_childhood%2C_op._15_-_vii._dreaming.ogg',
   },
   raindrop: {
     title: 'Raindrop Prelude',
     by: 'Chopin · Giorgi Latsabidze',
-    fresh: true,
     duration: '5:14',
     file: 'd/d8/Chopin_Prelude_Op_28_N_15_Giorgi_Latsabidze_performs.ogg',
   },
   intermezzo: {
     title: 'Intermezzo in A major',
     by: 'Brahms · Musopen',
-    fresh: true,
     duration: '5:28',
     file: '7/7e/Johannes_Brahms_-_klavierstucke%2C_op._118_-_ii._intermezzo.ogg',
   },
   peer: {
     title: 'Peer Gynt · Åse’s Death',
     by: 'Grieg · Musopen Symphony Orchestra',
-    fresh: true,
     duration: '4:34',
     file: '2/26/Peer_Gynt_Suite_No._1%2C_Op._46_-_II._Aase%27s_Death.ogg',
   },
@@ -90,6 +220,17 @@ const tracks = {
   air: { title: 'Deep brown noise', by: 'Offline ambience', icon: 'Wind' },
 };
 const playlist = Object.keys(tracks).filter((id) => tracks[id].file);
+const collections = [
+  { title: 'All · ' + playlist.length, ids: playlist },
+  { title: 'Jazz', label: 'Classic jazz', ids: playlist.filter((id) => tracks[id].genre === 'jazz') },
+  {
+    title: 'Classical',
+    label: 'Classical',
+    ids: playlist.filter((id) => tracks[id].genre === 'classical'),
+  },
+  { title: 'Originals', label: 'Original collection', ids: playlist.filter((id) => !tracks[id].genre) },
+];
+let browsing = 0;
 const player = (() => {
   let ctx,
     source,
@@ -100,6 +241,7 @@ const player = (() => {
     localUrl,
     requestNo = 0;
   let active = '',
+    queue = 0,
     volume = ls.get('volume', 0.36),
     repeat = ls.get('repeatOne', false),
     paused = false,
@@ -111,9 +253,14 @@ const player = (() => {
     ls.set('repeatOne', repeat);
     sync();
   }
-  function skip(step) {
-    const n = playlist.indexOf(active);
-    return play(playlist[mod(n < 0 ? (step < 0 ? -1 : 0) : n + step, playlist.length)]);
+  function skip(step, automatic = false) {
+    // When browsing another genre, Next starts that collection. A natural
+    // ending continues the queue that the user actually started.
+    const group = automatic || view !== 'sounds' || browsing < 0 ? queue : browsing;
+    const ids = collections[group].ids;
+    const n = ids.indexOf(active);
+    const start = step < 0 ? ids.length - 1 : 0;
+    return play(ids[n < 0 ? start : mod(n + step, ids.length)], group);
   }
   audio.preload = 'none';
   function ready() {
@@ -140,7 +287,8 @@ const player = (() => {
   }
   function sync() {
     const b = $('#sounds');
-    const title = active ? tracks[active].title : 'Study playlist';
+    const chosen = collections[browsing] || collections[0];
+    const title = active ? tracks[active].title : chosen.label || 'Study playlist';
     const status = pending ? 'Loading' : paused ? 'Paused' : 'Playing';
     const control = pending ? 'Loader' : active && !paused ? 'Pause' : 'Play';
     b.classList.toggle('playing', !!active && !paused);
@@ -149,7 +297,7 @@ const player = (() => {
     b.setAttribute('aria-label', active ? 'Sounds, ' + status.toLowerCase() + ' ' + title : 'Sounds');
     if (view !== 'sounds') return;
     $('#trackName').textContent = title;
-    $('#trackState').textContent = active ? status : playlist.length + ' instrumentals';
+    $('#trackState').textContent = active ? status : chosen.ids.length + ' instrumentals';
     const toggle = $('#toggleMusic');
     toggle.innerHTML = icon(control);
     const verb = pending
@@ -242,7 +390,9 @@ const player = (() => {
     active = '';
     sync();
   }
-  async function play(id) {
+  async function play(id, group = 0) {
+    if (!Object.hasOwn(tracks, id)) return;
+    if (tracks[id].file) queue = collections[group]?.ids.includes(id) ? group : 0;
     if (active === id) {
       if (pending || source) return stop();
       if (!paused) {
@@ -284,9 +434,11 @@ const player = (() => {
       audio.volume = volume;
       const base = 'https://upload.wikimedia.org/wikipedia/commons/';
       const src = track.file;
-      let paths =
+      const paths =
         id === 'own'
           ? [localUrl]
+          : src.endsWith('.mp3')
+          ? [base + src]
           : [base + 'transcoded/' + src + '/' + src.split('/').pop() + '.mp3', base + src];
       if (id !== 'own' && id !== 'calm' && audio.canPlayType('audio/ogg; codecs="vorbis"'))
         paths.reverse();
@@ -297,7 +449,7 @@ const player = (() => {
           await audio.play();
           if (n === requestNo) {
             audio.onended = () => {
-              if (n === requestNo && !audio.loop && audio.ended) return skip(1);
+              if (n === requestNo && !audio.loop && audio.ended) return skip(1, true);
             };
             audio.onerror = () => {
               if (n !== requestNo || !audio.error) return;
@@ -335,6 +487,9 @@ const player = (() => {
       return repeat;
     },
     setVolume,
+    get group() {
+      return queue;
+    },
     get current() {
       return active;
     },
@@ -348,7 +503,7 @@ const player = (() => {
       localUrl = URL.createObjectURL(file);
       if (active === 'own') stop();
       tracks.own = { title: file.name, by: 'Your device', icon: 'FileAudio' };
-      openSounds(true);
+      openSounds(-1);
       play('own');
     },
   };
