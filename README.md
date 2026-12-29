@@ -105,3 +105,7 @@ Original piano selection (CC0)
 - [Gnossienne No. 1, Erik Satie, Jaan Patterson](https://commons.wikimedia.org/wiki/File:Jaan_Patterson_-_05_-_Gnossiennes_No1_ric_Alfred_Leslie_Satie.ogg)
 
 Lucide icon license and attribution are in `assets/lucide-LICENSE.txt` and embedded in the HTML.
+
+## License
+
+The code and the scene artwork are free to use under the [MIT License](LICENSE). The recordings and the Lucide icons are other people's work and keep the licenses named above.
