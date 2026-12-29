@@ -72,6 +72,8 @@ if (process.argv.includes('--pages')) {
     write(target+url, Buffer.from(base64,'base64'));
   }
   write(target+'/index.html',render(true));
+  // Served on demand from the README. Never preload the walkthrough on a study screen.
+  write(target+'/orbit-demo.mp4',file('assets/orbit-demo.mp4'));
   const api=read('worker/router.js').split('async function serve(')[0];
   const worker=[read('web/core.js'),read('worker/ranking.js'),api,read('worker/pages-entry.js')].join('\n');
   write(target+'/_worker.js',worker);
