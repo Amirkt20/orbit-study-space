@@ -142,6 +142,60 @@ i {
 #photo[data-scene='rain'] {
   background-position: 63% 50%;
 }
+#photo[data-scene='bluehour'] {
+  background-position: 88% 54%;
+}
+#photo[data-scene='sonata'] {
+  background-position: 26% 52%;
+}
+#photo[data-scene='canal'] {
+  background-position: 30% 54%;
+}
+#photo[data-scene='bamboo'] {
+  background-position: 92% 50%;
+}
+#photo[data-scene='lagoon'] {
+  background-position: 77% 61%;
+}
+#photo[data-scene='yazd'] {
+  background-position: 10% 55%;
+}
+#photo[data-scene='pines'] {
+  background-position: 17% 58%;
+}
+#photo[data-scene='luna'] {
+  background-position: 93% 20%;
+}
+#photo[data-scene='alpine'] {
+  background-position: 90% 47%;
+}
+#photo[data-scene='diner'] {
+  background-position: 87% 58%;
+}
+#photo[data-scene='volcano'] {
+  background-position: 11% 60%;
+}
+#photo[data-scene='orchard'] {
+  background-position: 12% 48%;
+}
+#photo[data-scene='temple'] {
+  background-position: 11% 45%;
+}
+#photo[data-scene='reef'] {
+  background-position: 20% 50%;
+}
+#photo[data-scene='savanna'] {
+  background-position: 91% 58%;
+}
+#photo[data-scene='atrium'] {
+  background-position: 24% 56%;
+}
+#photo[data-scene='lighthouse'] {
+  background-position: 92% 43%;
+}
+#photo[data-scene='sakuracity'] {
+  background-position: 14% 47%;
+}
 #sky {
   pointer-events: none;
 }

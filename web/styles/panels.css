@@ -733,6 +733,12 @@ kbd {
 body:has(dialog[open]) #stage {
   pointer-events: none;
 }
+.scene .tilePhoto {
+  background-image: var(--gallery);
+  background-size: 800% 500%;
+  background-repeat: no-repeat;
+}
+.scene .tilePhoto,
 .scene img {
   position: absolute;
   inset: 0;
@@ -784,4 +790,30 @@ body:has(dialog[open]) #stage {
 .repeat[aria-pressed='true'] {
   color: var(--ink);
   background: var(--lilac);
+}
+.recordShelf h3 {
+  margin-bottom: 6px;
+}
+.soundShelf,
+.soundShelf .stack {
+  gap: 12px;
+}
+.soundShelf .tabs button {
+  white-space: nowrap;
+}
+.soundShelf .listrow .truncate {
+  min-width: 0;
+}
+.soundShelf .repeat[aria-pressed='true'] .ico {
+  stroke-width: 2.4;
+}
+@media (max-width: 430px) {
+  .soundShelf .tabs button[data-do='collection'] {
+    font-size: .79rem;
+    padding: 2px;
+  }
+  .soundShelf .listrow {
+    padding: 10px 6px;
+    gap: 8px;
+  }
 }
