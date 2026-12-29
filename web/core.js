@@ -6,6 +6,8 @@ const uid = () => crypto.randomUUID?.() || randomHex();
 const emptyPlan = () => ({
   courses: [],
   tasks: [],
+  cards: [],
+  exams: [],
   selected: '',
   task: '',
   settings: { ...defaults, mins: [...defaults.mins] },
@@ -57,16 +59,52 @@ function cleanPlan(p) {
     id: validId(c.id),
     title: str(c.title, 70, false),
     desc: str(c.desc, 1800),
+    ...(okId(c.scene)?{scene:c.scene}:{}),
+    ...(okId(c.music)?{music:c.music}:{}),
     color: COLORS.includes(c.color) ? c.color : COLORS[0],
   }));
   const hasCourse = (id) => courses.some((c) => c.id === id);
   const selected = hasCourse(p.selected) ? p.selected : '';
+  // Older saved plans predate Review. Keep the two collections optional on read.
+  const deck = p.cards ?? [],
+    papers = p.exams ?? [];
+  need(Array.isArray(deck) && deck.length <= 500, 'Keep up to 500 flashcards in your study plan.');
+  need(Array.isArray(papers) && papers.length <= 100, 'Keep up to 100 exams in your study plan.');
+  const cards = deck.map((c) => {
+    need(c && intIn(c.step, 0, 6) && intIn(c.due, 0, 8640000000000000), 'Check your review date.');
+    return {
+      id: validId(c.id),
+      course: hasCourse(c.course) ? c.course : '',
+      front: str(c.front, 320, false),
+      back: str(c.back, 1200, false),
+      step: c.step,
+      due: c.due,
+    };
+  });
+  const exams = papers.map((e) => {
+    need(
+      e &&
+        typeof e.date === 'string' &&
+        /^(19|20|21|22)\d{2}-\d{2}-\d{2}$/.test(e.date) &&
+        Number.isFinite(Date.parse(e.date)) &&
+        new Date(e.date).toISOString().slice(0, 10) === e.date,
+      'Choose a valid exam date.'
+    );
+    return {
+      id: validId(e.id),
+      course: hasCourse(e.course) ? e.course : '',
+      title: str(e.title, 100, false),
+      date: e.date,
+    };
+  });
+  const examIds = new Set(exams.map((e) => e.id));
   const tasks = p.tasks.map((t) => {
     need(!t.date || /^\d{4}-\d{2}-\d{2}$/.test(t.date), 'Choose a valid date.');
     need(!t.time || /^([01]\d|2[0-3]):[0-5]\d$/.test(t.time), 'Choose a valid time.');
     return {
       id: validId(t.id),
       title: str(t.title, 200, false),
+      ...(examIds.has(t.exam) ? { exam: t.exam } : {}),
       course: hasCourse(t.course) ? t.course : '',
       date: t.date || '',
       time: (t.date && t.time) || '',
@@ -86,6 +124,8 @@ function cleanPlan(p) {
   return {
     courses,
     tasks,
+    cards,
+    exams,
     selected,
     task,
     settings: {
@@ -151,7 +191,15 @@ function transition(original, a, now = Date.now()) {
   }
   switch (a.type) {
     case 'plan': {
-      const updated = cleanPlan(a.plan);
+      const updated = cleanPlan({
+        ...a.plan,
+        cards: a.plan?.cards ?? p.cards,
+        exams: a.plan?.exams ?? p.exams,
+      });
+      need(
+        JSON.stringify(updated).length < 750000,
+        'Study plan storage is full. Shorten a note or remove an old card.'
+      );
       if (started(t)) {
         if (t.mode === 0)
           need(

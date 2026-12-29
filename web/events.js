@@ -30,6 +30,11 @@ panel.addEventListener('submit', async (e) => {
 });
 panel.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.name === 'rotateScenes') ls.set('rotateScenes', el.checked);
+  if (el.name === 'reviewCourse') {
+    reviewCourse = el.value;
+    showReview();
+  }
   if (el.name === 'motion') scene.setMotion(el.checked);
   if (el.name === 'solarMusic') ls.set('solarMusic', el.checked);
   if (el.name === 'taskFilter') {
@@ -44,6 +49,8 @@ panel.addEventListener('change', (e) => {
 });
 panel.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.name === 'sceneSearch') filterSceneTiles(el.value);
+  if (el.name === 'cardSearch') filterReviewCards(el.value);
   if (el.name === 'dim') scene.setDim(+el.value);
   if (el.name === 'volume') {
     player.setVolume(el.value / 100);
@@ -51,7 +58,27 @@ panel.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (panel.open || !ready || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (!ready || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (panel.open) {
+    if (view === 'reviewStudy' && !working && !e.target.closest('input, textarea, select')) {
+      const match =
+        e.code === 'Space' && !reviewRound.shown
+          ? '[data-do="revealCard"]'
+          : reviewRound.shown && ['1', '2', '3'].includes(e.key)
+          ? '[data-do="gradeCard"][data-val="' + e.key + '"]'
+          : '';
+      if (match) {
+        e.preventDefault();
+        $(match)?.click();
+      }
+    }
+    return;
+  }
+  if (e.key.toLowerCase() === 'r') {
+    e.preventDefault();
+    actions.review();
+    return;
+  }
   if (e.code === 'Space') {
     if (e.target.closest('button') && e.target.matches(':focus-visible') && e.target.id !== 'start')
       return;
@@ -66,7 +93,8 @@ document.addEventListener('keydown', (e) => {
 });
 let refreshing = false,
   lastDate = today(),
-  lastSync = 0;
+  lastSync = 0,
+  lastReviewCheck = 0;
 async function sync() {
   if (!ready || working || refreshing || document.hidden) return;
   refreshing = true;
@@ -109,6 +137,10 @@ async function boot() {
   paintTimer();
   setInterval(() => {
     if (!document.hidden || clock().since !== null) paintTimer();
+    if (!document.hidden && Date.now() - lastReviewCheck > 15000) {
+      refreshReviewBadge();
+      lastReviewCheck = Date.now();
+    }
     if (Date.now() - quoteAnchor >= (quoteIndex + 1) * 900000) refreshQuote();
     if (lastDate !== today()) {
       lastDate = today();

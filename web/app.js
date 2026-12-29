@@ -225,7 +225,9 @@ async function commit(action) {
           ? duration(record.dur) + ' saved. Time for a ' + MODES[clock().mode].toLowerCase() + '.'
           : event === 'both'
           ? 'Study saved and break finished. Ready when you are.'
-          : 'Break complete. Ready when you are.'
+          : 'Break complete. Ready when you are.',
+        record && !panel.open ? 'captureCard' : '',
+        'Add flashcard'
       );
     }
     return { event, record };
