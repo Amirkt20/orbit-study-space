@@ -45,12 +45,21 @@ for(const u of users) {
  const result=await api('scores',period,u.cookie);
  assert.deepEqual(result.rows.map(r=>[r.name,r.dur]),[['Sample80',80000],['Sample60',60000]]);
 }
+const u=users[0];
+const deck=u.state.plan;
+deck.cards=[{id:'one',front:'Test',back:'Answer',course:'',due:0,step:0}];
+deck.exams=[{id:'two',title:'Final',date:'2027-01-02',course:''}];
+await api('act',{name:u.name,revision:u.revision,action:{type:'plan',plan:deck}},u.cookie);
+const after=(await api('current',{},u.cookie)).state.plan;
+assert.deepEqual(after.cards,deck.cards);
+assert.deepEqual(after.exams,deck.exams);
+assert.equal((await api('current',{},users[1].cookie)).state.plan.cards.length,0);
 Date.now=now;
 env.DB.close();
 const source=file('dist/pages/index.html','utf8');
 assert.ok(source.includes('const SERVER=true'));
 assert.ok(!source.includes('appgprj_'));
-assert.equal([...source.matchAll(/\/media\/[a-z]+-\w{12}\.webp/g)].filter(m=>file('dist/pages'+m[0]).length>5000).length,40);
+assert.equal([...source.matchAll(/\/media\/[a-z]+-\w{12}\.webp/g)].filter(m=>file('dist/pages'+m[0]).length>5000).length,60);
 const demo=file('dist/pages/orbit-demo.mp4');
 assert.equal(demo.toString('ascii', 4, 8), 'ftyp');
 assert.deepEqual(demo,file('assets/orbit-demo.mp4'));

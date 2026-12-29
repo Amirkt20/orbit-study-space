@@ -133,21 +133,29 @@ const { actions: a, forms: f, clock, plan } = app;
 const inside = () => field('#inside').innerHTML;
 assert.equal(field('#mm').textContent, '25');
 assert.ok(field('#start').innerHTML.includes('Start focus'));
-assert.equal(Object.keys(app.SCENES).length, 40);
+assert.equal(Object.keys(app.SCENES).length, 60);
 assert.equal(Object.values(app.SCENES).filter((s) => s.fresh).length, 20);
 a.sceneGroup('1');
 assert.equal((inside().match(/data-do="scene"/g) || []).length, 20);
-assert.match(inside(), /Blue Note Loft/);
+assert.match(inside(), /Tehran by Night/);
 assert.doesNotMatch(inside(), /Twilight Lake/);
 a.sceneGroup('2');
-assert.equal((inside().match(/data-do="scene"/g) || []).length, 20);
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 40);
 assert.match(inside(), /Solar System/);
 assert.match(inside(), /Jellyfish Reef/);
-assert.doesNotMatch(inside(), /Blue Note Loft/);
-assert.equal(new Set(Object.keys(app.SCENES).map((id) => app.IMAGES[id])).size, 40);
+assert.match(inside(), /Blue Note Loft/);
+assert.doesNotMatch(inside(), /Tehran by Night/);
+a.saveScene('tehran', field('fav'));
+a.sceneGroup('3');
+assert.match(inside(), /Tehran by Night/);
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 1);
+a.saveScene('tehran', field('fav'));
+a.sceneGroup('3');
+assert.equal((inside().match(/data-do="scene"/g) || []).length, 0);
+assert.equal(new Set(Object.keys(app.SCENES).map((id) => app.IMAGES[id])).size, 60);
 assert.ok(app.IMAGES.gallery.startsWith('data:image/webp'));
 a.scenes();
-assert.equal((inside().match(/class="tilePhoto"/g) || []).length, 39);
+assert.equal((inside().match(/class="tilePhoto"/g) || []).length, 59);
 const gallery = inside();
 for (const [id, scene] of Object.entries(app.SCENES)) {
   assert.ok(gallery.includes(scene.title));
@@ -241,7 +249,7 @@ player.stop();
 assert.equal(audio.onended, null);
 assert.equal(player.current, '');
 console.log(
-  'PASS  40 live scenes, gallery filters, 33 unique instrumentals, genre queues, playlist, looping, pause, fallback and switching'
+  'PASS  60 live scenes, gallery filters, 33 unique instrumentals, genre queues, playlist, looping, pause, fallback and switching'
 );
 for (const name of ['courses', 'planner', 'settings', 'account', 'register', 'tasks', 'insights']) {
   a[name]();
@@ -256,6 +264,8 @@ await f.courseForm({
   id: '',
   color: '#91bbff',
   desc: 'lecture <script>1</script>',
+  scene: 'tehran',
+  music: 'copenhagen',
 });
 assert.ok(inside().includes('&lt;script&gt;1'));
 assert.ok(!inside().includes('<script>'));
@@ -281,6 +291,11 @@ let time = Date.now();
 Date.now = () => time;
 await a.focusTask(id);
 assert.equal(clock().taskName, 'Optical flow');
+assert.equal(app.scene.current, 'tehran');
+assert.equal(player.current, 'copenhagen');
+assert.equal(player.group, 1);
+player.stop();
+a.scene('kyoto');
 time += 900100;
 app.refreshQuote();
 assert.equal(app.quote(), 1);
@@ -288,11 +303,79 @@ await a.toggle();
 assert.equal(clock().since, null);
 time += 300000;
 await a.toggle();
+assert.equal(app.scene.current, 'kyoto');
+assert.equal(player.current, '');
 time += 2000;
 await a.saveFocus();
 assert.equal(app.doc().history[0].dur, 902100);
 await a.period('3');
 assert.match(field('#ranking').innerHTML, /fresh start/);
+a.review();
+assert.match(inside(), /LAST 7 DAYS/);
+a.captureCard();
+assert.match(inside(), /Optical flow/);
+await f.cardForm({ id: '', front: 'What is optical flow?', back: 'Image motion', course: c });
+await f.importForm({ pairs: 'One | First\nTwo\tSecond', course: c });
+assert.equal(plan().cards.length, 3);
+await assert.rejects(f.importForm({ pairs: 'incomplete', course: c }));
+assert.equal(plan().cards.length, 3);
+a.studyDue();
+assert.match(inside(), /Reveal answer/);
+assert.doesNotMatch(inside(), /First/);
+a.revealCard();
+assert.match(inside(), /First/);
+await a.gradeCard('1');
+a.revealCard();
+await a.gradeCard('2');
+a.revealCard();
+await a.gradeCard('3');
+assert.match(inside(), /Round complete/);
+assert.deepEqual(
+  plan().cards.map((c) => c.step),
+  [0, 1, 2]
+);
+const due = plan().cards[0].due;
+assert.equal(due, time + 600000);
+a.review();
+assert.match(inside(), /All caught up/);
+time += 600001;
+a.review();
+assert.match(inside(), /1 card due/);
+a.practiceCards();
+a.revealCard();
+a.nextPractice();
+assert.equal(plan().cards[0].due, due);
+const localDate = (offset) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-');
+};
+a.allExams();
+a.newExam();
+await f.examForm({
+  title: 'Computer vision final',
+  course: c,
+  id: '',
+  topics: 'Optics\nFlow\nPractice paper',
+  date: localDate(5),
+});
+const exam = plan().exams[0];
+assert.deepEqual(
+  plan()
+    .tasks.filter((t) => t.exam === exam.id)
+    .map((t) => t.date),
+  [localDate(0), localDate(2), localDate(4)]
+);
+a.chooseDay(exam.date);
+assert.match(inside(), /Computer vision final/);
+await f.examForm({ ...exam, reflow: 'on', topics: '', date: localDate(2) });
+assert.equal(plan().tasks.at(-1).date, localDate(1));
+assert.equal(plan().tasks.filter((t) => t.exam === exam.id).length, 3);
+console.log('PASS  Review scheduling, practice, paste validation, exam planning and rescheduling');
 Date.now = before;
 console.log(
   'PASS  Panels, task creation and undo, course video UI, focus controls, timer settings and quote interval'
